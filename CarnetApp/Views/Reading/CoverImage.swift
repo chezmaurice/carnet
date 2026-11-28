@@ -115,9 +115,28 @@ struct CoverImage: View {
     var width: CGFloat = 46
     var height: CGFloat = 64
 
-    @State private var image: UIImage?
-    @State private var failed = false
+    /// The picture on screen, with the cover it is the picture of. A view keeps
+    /// its state while the entry it shows changes under it — the "continue"
+    /// bar moves from one book to the next in place — so a picture is only
+    /// shown for the identity it was loaded for.
+    private struct Loaded {
+        let identity: String
+        let image: UIImage
+    }
+
+    /// What decides which picture to show and where to get it.
+    private struct Source: Equatable {
+        let identity: String
+        let url: URL?
+    }
+
+    @State private var loaded: Loaded?
+    /// The identity whose cover could not be had; another one is a new try.
+    @State private var failedIdentity: String?
     @State private var didStart = false
+
+    private var image: UIImage? { loaded?.identity == identity ? loaded?.image : nil }
+    private var failed: Bool { failedIdentity == identity }
 
     private init(identity: String, url: URL?, authed: Bool, letter: String, width: CGFloat, height: CGFloat) {
         self.identity = identity
@@ -127,7 +146,7 @@ struct CoverImage: View {
         self.width = width
         self.height = height
         // Show instantly if it's already in memory (e.g. scrolling back).
-        _image = State(initialValue: CoverCache.memoryImage(identity))
+        _loaded = State(initialValue: CoverCache.memoryImage(identity).map { Loaded(identity: identity, image: $0) })
     }
 
     init(bookId: Int, letter: String, width: CGFloat = 46, height: CGFloat = 64) {
@@ -201,10 +220,15 @@ struct CoverImage: View {
         }
         // A row keeps its state while its entry changes under it: one that
         // first showed with no cover had given up for good, and stayed on its
-        // letter after the entry was given one. A new address is a new try.
-        .onChange(of: url) { _, _ in
+        // letter after the entry was given one. A new address is a new try,
+        // and so is another entry altogether.
+        .onChange(of: Source(identity: identity, url: url)) { _, _ in
             guard image == nil else { return }
-            failed = false
+            if let cached = CoverCache.memoryImage(identity) {
+                loaded = Loaded(identity: identity, image: cached)
+                return
+            }
+            failedIdentity = nil
             didStart = true
             Task { await load() }
         }
@@ -221,14 +245,14 @@ struct CoverImage: View {
         // Cache (memory → disk) before hitting the network, and before taking a
         // fetch slot — a cached cover should never wait behind a download.
         if let cached = await CoverCache.image(identity) {
-            image = cached
+            loaded = Loaded(identity: identity, image: cached)
             return
         }
-        guard let url else { failed = true; return }
+        guard let url else { failedIdentity = identity; return }
 
         switch await CoverFetchLimiter.run({ await fetch(url) }) {
-        case .loaded(let img): image = img
-        case .none: failed = true
+        case .loaded(let img): loaded = Loaded(identity: identity, image: img)
+        case .none: failedIdentity = identity
         case .churn: didStart = false
         }
     }
