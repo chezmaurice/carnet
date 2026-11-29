@@ -103,3 +103,11 @@ open Carnet.xcodeproj  # build & run the Carnet scheme
 ```
 
 The app needs a reachable Maurice server to pair with; enter its URL on first launch.
+
+## License
+
+GNU Affero General Public License v3.0 — see [`LICENSE`](LICENSE), the licence's
+own text, and [`NOTICE.md`](NOTICE.md), the copyright notice, which also carries
+an additional permission (AGPL v3 §7) allowing distribution through Apple's App
+Store and TestFlight. Third-party assets are noted in
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

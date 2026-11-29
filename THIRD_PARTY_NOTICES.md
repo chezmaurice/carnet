@@ -1,6 +1,6 @@
 # Third-party notices
 
-Carnet is licensed under AGPL-3.0 (see `LICENSE`). The following bundled
+Carnet is licensed under AGPL-3.0 (see `LICENSE` and `NOTICE.md`). The following bundled
 third-party asset is under its own terms.
 
 ## Fonts
