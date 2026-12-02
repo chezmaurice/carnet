@@ -57,6 +57,8 @@ final class CarnetNotifications: NSObject, UNUserNotificationCenterDelegate {
     /// From the app delegate, with the raw APNs token.
     func setDeviceToken(_ token: String) {
         deviceToken = token
+        // Kept for sign-out, which takes the device off the push list.
+        SessionClosures.devicePushToken = token
         onDeviceToken?(token)
     }
 

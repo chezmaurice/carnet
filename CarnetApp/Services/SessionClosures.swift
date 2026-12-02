@@ -5,10 +5,16 @@ import Foundation
 ///
 /// Erasing a token here does not end the session there: until the server is
 /// told (`POST /api/auth/logout`, which closes the session of the token it is
-/// sent with), whoever holds a copy of the token is still signed in. So a
+/// sent with), whoever holds a copy of the token is still signed in, and the
+/// household keeps pushing this member's notifications to this device. So a
 /// session given up is written down first, then closed; if the server cannot
 /// be reached, it stays written down and is closed when the network is back
-/// (`flush`, from `SyncService` and when the app comes to the foreground).
+/// (`flush`, from `SyncService` and when the app comes to the foreground —
+/// launch included).
+///
+/// Closing is two requests under the session's own token: the device's push
+/// registration first (`DELETE /api/users/me/device-token/<token>`), since
+/// it can only be named while the session is alive, then the session.
 ///
 /// The list lives in the Keychain, as the tokens do: an entry is a token
 /// until the server has closed it.
@@ -17,6 +23,10 @@ final class SessionClosures {
         let server: String
         let token: String
         let since: Date
+        /// The APNs token this device registered under the session, taken off
+        /// the household's push list before the session is closed. Absent in
+        /// entries written before it was kept, and when the device has none.
+        var pushToken: String? = nil
     }
 
     /// What the server answered to a closure.
@@ -55,12 +65,12 @@ final class SessionClosures {
 
     /// Give a session up: written down before this returns — the caller erases
     /// the token next — then closed on the server in the background.
-    func close(server: String, token: String) {
+    func close(server: String, token: String, pushToken: String? = SessionClosures.devicePushToken) {
         guard !server.isEmpty, !token.isEmpty else { return }
         lock.withLock {
             var list = load()
             guard !list.contains(where: { $0.server == server && $0.token == token }) else { return }
-            list.append(Pending(server: server, token: token, since: now()))
+            list.append(Pending(server: server, token: token, since: now(), pushToken: pushToken))
             save(list)
         }
         Task { await flush() }
@@ -90,12 +100,41 @@ final class SessionClosures {
         }
     }
 
+    // MARK: - The push token
+
+    private static let pushTokenKey = "carnet.push.deviceToken"
+
+    /// This device's APNs token (hex), as the system last gave it. Kept in the
+    /// app's defaults so that a member signing out before this launch's token
+    /// has arrived is still taken off the push list.
+    static var devicePushToken: String? {
+        get { CarnetAPI.defaults.string(forKey: pushTokenKey) }
+        set { CarnetAPI.defaults.set(newValue, forKey: pushTokenKey) }
+    }
+
     // MARK: - The server
 
-    /// `POST /api/auth/logout` with the session's own token. Not through
-    /// `CarnetAPI.fetch`: a 401 here is the expected answer for a session
-    /// already closed, not a session to report as refused.
+    /// The device's push registration, then the session, both with the
+    /// session's own token. Not through `CarnetAPI.fetch`: a 401 here is the
+    /// expected answer for a session already closed, not a session to report
+    /// as refused.
     static func post(_ entry: Pending) async -> Outcome {
+        if let push = entry.pushToken, !push.isEmpty {
+            // A 401 is a session already closed, whose registration went with
+            // it; anything but the server's own answer is asked again.
+            let bare = CharacterSet.alphanumerics
+            guard let path = push.addingPercentEncoding(withAllowedCharacters: bare),
+                  let url = URL(string: "\(entry.server)/api/users/me/device-token/\(path)") else { return .closed }
+            var request = URLRequest(url: url, timeoutInterval: 15)
+            request.httpMethod = "DELETE"
+            request.setValue("Bearer \(entry.token)", forHTTPHeaderField: "Authorization")
+            guard let (data, response) = try? await URLSession.shared.data(for: request),
+                  let status = (response as? HTTPURLResponse)?.statusCode else { return .retry }
+            switch outcome(status: status, body: data) {
+            case .retry: return .retry
+            case .closed: if status == 401 { return .closed }
+            }
+        }
         guard let url = URL(string: "\(entry.server)/api/auth/logout") else { return .closed }
         var request = URLRequest(url: url, timeoutInterval: 15)
         request.httpMethod = "POST"

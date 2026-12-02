@@ -107,10 +107,10 @@ actor CoverFetchLimiter {
 /// the lettered placeholder while loading, when there is no cover, and offline.
 struct CoverImage: View {
     private let identity: String
+    /// Fetched with the member's session when it is on the household's own
+    /// server — book covers, and garden cover art, which a household may keep
+    /// to those its entry was shown to — and without it anywhere else.
     private let url: URL?
-    /// Book covers come from the authed API; garden cover art is served open
-    /// (see the server's /api/garden-images note) and needs no token.
-    private let authed: Bool
     let letter: String
     var width: CGFloat = 46
     var height: CGFloat = 64
@@ -138,10 +138,9 @@ struct CoverImage: View {
     private var image: UIImage? { loaded?.identity == identity ? loaded?.image : nil }
     private var failed: Bool { failedIdentity == identity }
 
-    private init(identity: String, url: URL?, authed: Bool, letter: String, width: CGFloat, height: CGFloat) {
+    private init(identity: String, url: URL?, letter: String, width: CGFloat, height: CGFloat) {
         self.identity = identity
         self.url = url
-        self.authed = authed
         self.letter = letter
         self.width = width
         self.height = height
@@ -152,40 +151,40 @@ struct CoverImage: View {
     init(bookId: Int, letter: String, width: CGFloat = 46, height: CGFloat = 64) {
         self.init(identity: "\(bookId)",
                   url: URL(string: "\(CarnetAPI.baseURL)/api/v1/calibre/books/\(bookId)/cover"),
-                  authed: true, letter: letter, width: width, height: height)
+                  letter: letter, width: width, height: height)
     }
 
     /// An article's lead image, when the save captured one. Identity carries the
     /// locale: two locales of the same slug are two articles.
     init(article: Article, width: CGFloat = 46, height: CGFloat = 64) {
         self.init(identity: "article:\(article.locale)/\(article.slug)",
-                  url: article.coverURL, authed: false,
+                  url: article.coverURL,
                   letter: article.coverLetter, width: width, height: height)
     }
 
     /// A shelf entry's cover: the garden's own art when it has some, else the
     /// library's cover of the book behind it, else the lettered placeholder.
     init(shelf entry: ShelfEntry, width: CGFloat = 46, height: CGFloat = 64) {
-        let (identity, url, authed) = Self.source(shelf: entry)
-        self.init(identity: identity, url: url, authed: authed,
+        let (identity, url) = Self.source(shelf: entry)
+        self.init(identity: identity, url: url,
                   letter: entry.coverLetter, width: width, height: height)
     }
 
-    private static func source(shelf entry: ShelfEntry) -> (identity: String, url: URL?, authed: Bool) {
+    private static func source(shelf entry: ShelfEntry) -> (identity: String, url: URL?) {
         if entry.coverURL == nil, let bookId = entry.source?.bookId {
-            return ("\(bookId)", URL(string: "\(CarnetAPI.baseURL)/api/v1/calibre/books/\(bookId)/cover"), true)
+            return ("\(bookId)", URL(string: "\(CarnetAPI.baseURL)/api/v1/calibre/books/\(bookId)/cover"))
         }
-        return ("shelf:\(entry.id)", entry.coverURL, false)
+        return ("shelf:\(entry.id)", entry.coverURL)
     }
 
     /// A shelf entry's cover as a picture, outside a view — for the card
     /// rendered to be shared. The cache first, then the network; nil when
     /// there is none.
     static func uiImage(shelf entry: ShelfEntry) async -> UIImage? {
-        let (identity, url, authed) = source(shelf: entry)
+        let (identity, url) = source(shelf: entry)
         if let cached = await CoverCache.image(identity) { return cached }
         guard let url else { return nil }
-        if case .loaded(let img) = await CoverFetchLimiter.run({ await fetch(url, authed: authed, identity: identity) }) {
+        if case .loaded(let img) = await CoverFetchLimiter.run({ await fetch(url, identity: identity) }) {
             return img
         }
         return nil
@@ -195,7 +194,7 @@ struct CoverImage: View {
     /// and an article can share a slug.
     init(entry: GardenEntry, width: CGFloat = 46, height: CGFloat = 64) {
         self.init(identity: "garden:\(entry.collection)/\(entry.locale)/\(entry.slug)",
-                  url: entry.coverURL, authed: false,
+                  url: entry.coverURL,
                   letter: entry.coverLetter, width: width, height: height)
     }
 
@@ -258,11 +257,11 @@ struct CoverImage: View {
     }
 
     private func fetch(_ url: URL) async -> Outcome {
-        await Self.fetch(url, authed: authed, identity: identity)
+        await Self.fetch(url, identity: identity)
     }
 
-    private static func fetch(_ url: URL, authed: Bool, identity: String) async -> Outcome {
-        var request = authed ? CarnetAPI.authorizedRequest(url: url) : URLRequest(url: url)
+    private static func fetch(_ url: URL, identity: String) async -> Outcome {
+        var request = CarnetAPI.householdRequest(url: url)
         // Same 15s as the API client: fail fast rather than hold a slot for the
         // default minute when the server is unreachable.
         request.timeoutInterval = 15

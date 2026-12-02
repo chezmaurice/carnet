@@ -179,17 +179,19 @@ enum DomainsAPI {
     /// household's server, tagged with the local household id so a push can
     /// say which household it came from.
     ///
-    /// With the keys the notification extension opens sealed pushes with
-    /// (PushSeal). A household older than sealed pushes refuses keys beside an
-    /// Apple token: the token is then registered alone, and pushed in clear.
+    /// Always with the keys the notification extension opens sealed pushes
+    /// with (PushSeal). Without them the device does not register at all:
+    /// the registration is tried again at the next sign-in or launch, never
+    /// sent without keys.
     static func registerDeviceToken(_ token: String, householdTag: String, baseURL: String, bearer: String) async throws {
-        let url = URL(string: "\(baseURL)/api/users/me/device-token")!
-        let body: [String: Any] = ["token": token, "platform": pushPlatform, "household_tag": householdTag]
-        if let keys = PushSeal.keys() {
-            var sealed = body
-            sealed["keys"] = ["p256dh": keys.p256dh, "auth": keys.auth]
-            if (try? await run(authed(url, method: "POST", json: sealed, token: bearer))) != nil { return }
+        guard let keys = PushSeal.keys() else {
+            throw CarnetAPI.APIError.serverError("no push keys on this device yet")
         }
+        let url = URL(string: "\(baseURL)/api/users/me/device-token")!
+        let body: [String: Any] = [
+            "token": token, "platform": pushPlatform, "household_tag": householdTag,
+            "keys": ["p256dh": keys.p256dh, "auth": keys.auth],
+        ]
         _ = try await run(authed(url, method: "POST", json: body, token: bearer))
     }
 }

@@ -134,6 +134,22 @@ final class CarnetAPI {
         authed(URLRequest(url: url))
     }
 
+    /// A GET request to `url`, carrying the active member's bearer token only
+    /// when `url` is on the household's own server (same scheme, host and
+    /// port): a picture hosted elsewhere never sees the session.
+    static func householdRequest(url: URL) -> URLRequest {
+        isHousehold(url) ? authorizedRequest(url: url) : URLRequest(url: url)
+    }
+
+    static func isHousehold(_ url: URL) -> Bool {
+        guard let home = URLComponents(string: baseURL), let host = home.host?.lowercased(),
+              let there = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
+        func port(_ c: URLComponents) -> Int? { c.port ?? (c.scheme?.lowercased() == "https" ? 443 : c.scheme?.lowercased() == "http" ? 80 : nil) }
+        return there.scheme?.lowercased() == home.scheme?.lowercased()
+            && there.host?.lowercased() == host
+            && port(there) == port(home)
+    }
+
     struct Member: Codable, Identifiable, Hashable {
         let id: String
         let display_name: String

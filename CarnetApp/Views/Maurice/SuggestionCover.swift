@@ -44,10 +44,11 @@ struct SuggestionCover: View {
     var body: some View {
         Group {
             if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let img): img.resizable().aspectRatio(contentMode: .fill)
-                    default: placeholder
+                SessionImage(url: url) { image in
+                    if let image {
+                        Image(uiImage: image).resizable().aspectRatio(contentMode: .fill)
+                    } else {
+                        placeholder
                     }
                 }
             } else {
@@ -66,6 +67,29 @@ struct SuggestionCover: View {
                 .font(.system(size: width * 0.36))
                 .foregroundStyle(CarnetTheme.inkMute)
         }
+    }
+}
+
+/// A picture fetched with the member's session when it is on the household's
+/// own server (a garden cover, which a household may keep to those its entry
+/// was shown to), without it anywhere else. AsyncImage cannot send a header.
+struct SessionImage<Content: View>: View {
+    let url: URL
+    @ViewBuilder let content: (UIImage?) -> Content
+    @State private var image: UIImage?
+    @State private var loadedFor: URL?
+
+    var body: some View {
+        content(loadedFor == url ? image : nil)
+            .task(id: url) {
+                var request = CarnetAPI.householdRequest(url: url)
+                request.timeoutInterval = 15
+                guard let (data, response) = try? await URLSession.shared.data(for: request),
+                      (response as? HTTPURLResponse)?.statusCode == 200,
+                      let img = UIImage(data: data) else { return }
+                image = img
+                loadedFor = url
+            }
     }
 }
 
