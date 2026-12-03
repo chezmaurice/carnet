@@ -861,6 +861,8 @@ struct EntryView: View {
         // to offer and did not open at all.
         let file = (face == .mine ? detail?.mine?.file : detail?.shared?.file) ?? detail?.shared?.file ?? detail?.mine?.file
         let web = (face == .mine ? detail?.mine?.webPath : detail?.shared?.webPath) ?? detail?.shared?.webPath ?? detail?.mine?.webPath
+        // A guest has no garden: no page, no checkout (`CarnetSession.isGuest`).
+        let guest = session.isGuest
         Menu {
             // Whichever face is up: a published entry can be taken off from either.
             if detail?.shared?.state == .published, hasSite {
@@ -878,12 +880,12 @@ struct EntryView: View {
                     Label(L(entry.source?.isBook == true ? "entry.menu.change_book" : "entry.menu.link_book"), systemImage: "books.vertical")
                 }
             }
-            if let web {
+            if let web, !guest {
                 Button {
                     Task { if let url = await GardenLinks.webURL(web) { openURL(url) } }
                 } label: { Label(L("entry.menu.browser"), systemImage: "safari") }
             }
-            if let file {
+            if let file, !guest {
                 if let url = GardenLinks.workingCopyURL(file: file, username: username) {
                     Button { openURL(url) } label: { Label(L("entry.menu.working_copy"), systemImage: "square.and.pencil") }
                 }

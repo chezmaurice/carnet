@@ -4,6 +4,7 @@ import SwiftUI
 /// openable where it lives: in the browser to read, in Working Copy or
 /// Obsidian to write. The entry "Sugar" offers both its card and its fiche.
 struct GardenEntryView: View {
+    @Environment(CarnetSession.self) private var session
     let entry: GardenEntry
     /// Garden owner — the default repo/vault name for the editor links.
     let username: String
@@ -101,23 +102,24 @@ struct GardenEntryView: View {
                 .padding(.top, 4)
 
             VStack(spacing: 0) {
-                if let path = face.webPath {
+                // A guest has no garden: no page, no checkout (`CarnetSession.isGuest`).
+                if let path = face.webPath, !session.isGuest {
                     linkRow("Read in browser", system: "safari") {
                         Task { if let url = await GardenLinks.webURL(path) { openURL(url) } }
                     }
                     GridRule()
                 }
-                if let url = GardenLinks.workingCopyURL(file: face.file, username: username) {
+                if !session.isGuest, let url = GardenLinks.workingCopyURL(file: face.file, username: username) {
                     linkRow("Edit in Working Copy", system: "square.and.pencil") { openURL(url) }
                     GridRule()
                 }
-                if let url = GardenLinks.obsidianURL(file: face.file, username: username) {
+                if !session.isGuest, let url = GardenLinks.obsidianURL(file: face.file, username: username) {
                     linkRow("Open in Obsidian", system: "diamond") { openURL(url) }
                     GridRule()
                 }
                 // For the Mac (or any device where the vault lives elsewhere):
                 // the link travels via the clipboard / Universal Clipboard.
-                if let url = GardenLinks.obsidianURL(file: face.file, username: username) {
+                if !session.isGuest, let url = GardenLinks.obsidianURL(file: face.file, username: username) {
                     linkRow("Copy Obsidian link", system: "doc.on.doc") {
                         UIPasteboard.general.string = url.absoluteString
                     }

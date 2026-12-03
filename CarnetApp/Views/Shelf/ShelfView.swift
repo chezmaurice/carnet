@@ -139,8 +139,8 @@ struct ShelfView: View {
                 // depth, and SwiftUI would otherwise keep the open one's state
                 // — and show the old entry.
                 switch route {
-                case let .entry(entry): EntryView(entry: entry, username: username, hasSite: site != nil).id(entry.id)
-                case let .fiche(entry): EntryView(entry: entry, username: username, hasSite: site != nil, asFiche: true).id(entry.id)
+                case let .entry(entry): EntryView(entry: entry, username: username, hasSite: site != nil && !session.isGuest).id(entry.id)
+                case let .fiche(entry): EntryView(entry: entry, username: username, hasSite: site != nil && !session.isGuest, asFiche: true).id(entry.id)
                 case let .resume(bookId, title, byline): BookResumeView(bookId: bookId, title: title, byline: byline)
                 case let .read(slug, locale): ArticleReadView(slug: slug, locale: locale)
                 case let .readShared(entry): ArticleReaderView(article: .shared(entry), entry: entry)

@@ -3,6 +3,7 @@ import SwiftUI
 /// One saved article — status, resume, summary, highlights, comment, and the
 /// outbound links. The article twin of BookDetailView.
 struct ArticleDetailView: View {
+    @Environment(CarnetSession.self) private var session
     let article: Article
 
     @Environment(\.dismiss) private var dismiss
@@ -293,7 +294,8 @@ struct ArticleDetailView: View {
                 linkRow("Open in browser", system: "safari") { openURL(url) }
                 GridRule()
             }
-            if let path = current.ficheWebPath {
+            // A guest has no garden: the fiche has no page (`CarnetSession.isGuest`).
+            if let path = current.ficheWebPath, !session.isGuest {
                 linkRow("Open in the browser", system: "leaf") {
                     Task { if let url = await GardenLinks.webURL(path) { openURL(url) } }
                 }

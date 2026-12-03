@@ -82,6 +82,12 @@ final class CarnetSession {
         return deviceMembers.first { $0.id == id }
     }
 
+    /// A guest has no garden: the server leaves them out of the sites it
+    /// serves, so their entries' web paths lead to « Site not available », and
+    /// there is no checkout for an editor or a site to publish to. Nothing that
+    /// needs a garden is offered to them.
+    var isGuest: Bool { activeMember?.role == "guest" }
+
     /// The active member's session was refused (401) and they are back at
     /// the member picker; it says why, once.
     var sessionEnded = false
