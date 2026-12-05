@@ -9,13 +9,17 @@ import Foundation
 // captured text), *mine* (the working side: notes, highlights, résonances)
 // and *shared* (what the member wrote to be read, a draft until published).
 
-/// The kinds the list groups by. `posts` covers blog and essays.
+/// The kinds the list groups by. `posts` covers blog and essays; `people`
+/// are the ones the member kept, not everyone their mail knows.
 enum ShelfKind: String, Codable, CaseIterable, Identifiable {
-    case books, articles, movies, series, music, podcasts, games, posts
+    case books, articles, movies, series, music, podcasts, games, posts, people
     var id: String { rawValue }
 
-    /// Albums and podcasts come in square sleeves; the rest stand upright.
-    var squareCover: Bool { self == .music || self == .podcasts }
+    /// Albums and podcasts come in square sleeves, a person in a portrait;
+    /// the rest stand upright.
+    var squareCover: Bool { self == .music || self == .podcasts || self == .people }
+    /// A person's picture is round.
+    var portrait: Bool { self == .people }
 
     var label: String {
         switch self {
@@ -27,6 +31,7 @@ enum ShelfKind: String, Codable, CaseIterable, Identifiable {
         case .podcasts: return L("kind.podcasts")
         case .games: return L("kind.games")
         case .posts: return L("kind.posts")
+        case .people: return L("kind.people")
         }
     }
 
@@ -41,6 +46,7 @@ enum ShelfKind: String, Codable, CaseIterable, Identifiable {
         case .podcasts: return L("suggest.kind.podcasts")
         case .games: return L("suggest.kind.games")
         case .posts: return L("suggest.kind.posts")
+        case .people: return L("suggest.kind.people")
         }
     }
 }
@@ -153,6 +159,83 @@ struct MemberBrief: Codable, Hashable, Identifiable {
     }
 }
 
+/// Who a person is, on their entry: a few plain facts, Wikidata's, in the
+/// entry's language (maurice/server/data-api/services/personFacts.ts). All
+/// empty for someone from the member's own life.
+struct PersonFacts: Codable, Hashable {
+    let description: String?
+    let occupations: [String]
+    /// "1949-07-18", "1949-07" or "1949" — as precise as is known.
+    let born: String?
+    let died: String?
+    let country: String?
+    let wikipedia: String?
+
+    var wikipediaURL: URL? { wikipedia.flatMap(URL.init(string:)) }
+
+    /// "Philosopher, sociologist, university teacher" — or the description
+    /// when no occupation is known.
+    var what: String? {
+        occupations.isEmpty ? description : occupations.joined(separator: ", ")
+    }
+
+    /// "11 May 1918 – 15 February 1988", or "Born 18 July 1949 (77)" for
+    /// someone living; nil when no date is known.
+    var life: String? {
+        guard let born = born.flatMap(PersonDate.init) else {
+            return died.flatMap(PersonDate.init).map { "– \($0.text)" }
+        }
+        if let died = died.flatMap(PersonDate.init) {
+            return "\(born.text) – \(died.text)"
+        }
+        if let age = born.age(), age < 120 { return L("person.born_age", born.text, age) }
+        return L("person.born", born.text)
+    }
+
+    /// "Germany · Born 18 July 1949 (77)"
+    var line: String? {
+        let parts = [country, life].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+/// A date of someone's life, as precise as it is known: a day, a month, a year.
+struct PersonDate {
+    let year: Int
+    let month: Int?
+    let day: Int?
+
+    init?(_ raw: String) {
+        let negative = raw.hasPrefix("-")
+        let parts = raw.dropFirst(negative ? 1 : 0).split(separator: "-").map { Int($0) }
+        guard let first = parts.first, let y = first, parts.count <= 3 else { return nil }
+        year = negative ? -y : y
+        month = parts.count > 1 ? parts[1] : nil
+        day = parts.count > 2 ? parts[2] : nil
+    }
+
+    private var date: Date? {
+        var c = DateComponents()
+        c.year = year; c.month = month ?? 1; c.day = day ?? 1
+        return Calendar(identifier: .gregorian).date(from: c)
+    }
+
+    /// "18 July 1949", "July 1949", "1949" — in the member's language.
+    var text: String {
+        // Before our era, and wherever a calendar would have to guess: the year.
+        guard year > 0, let month, let date, (1...12).contains(month) else { return String(year) }
+        var style = Date.FormatStyle(calendar: Calendar(identifier: .gregorian), timeZone: .current).locale(AppLanguage.locale)
+        style = day == nil ? style.month(.wide).year() : style.day().month(.wide).year()
+        return date.formatted(style)
+    }
+
+    /// Their age today — only when the day they were born is known.
+    func age(on now: Date = .now) -> Int? {
+        guard day != nil, let date else { return nil }
+        return Calendar(identifier: .gregorian).dateComponents([.year], from: date, to: now).year
+    }
+}
+
 struct ShelfEntry: Codable, Identifiable, Hashable {
     struct Mine: Codable, Hashable {
         let notes: Int
@@ -185,6 +268,9 @@ struct ShelfEntry: Codable, Identifiable, Hashable {
     let source: ShelfSource?
     let mine: Mine?
     let shared: Shared?
+    /// Who they are, on a person's entry; absent from every other kind and
+    /// from a server that does not list people.
+    var person: PersonFacts? = nil
     /// Put away from the list. Absent from a server that does not archive yet.
     let archived: Bool?
     let translations: [Translation]
@@ -196,7 +282,7 @@ struct ShelfEntry: Codable, Identifiable, Hashable {
 
     enum CodingKeys: String, CodingKey {
         case id, kind, collection, locale, slug, title, byline, date, image, tags, rating, status
-        case source, mine, shared, archived, translations, owner, participants
+        case source, mine, shared, person, archived, translations, owner, participants
         case updatedAt = "updated_at"
     }
 
@@ -207,6 +293,9 @@ struct ShelfEntry: Codable, Identifiable, Hashable {
     var coverURL: URL? { gardenImageURL(image) }
     /// "Book · Gaspard Kœnig"
     var kindLine: String { [kind.singular, byline].compactMap { $0 }.joined(separator: " · ") }
+    /// The same on the entry's own page, where a person's line has room for
+    /// everything they do.
+    var kindLineFull: String { [kind.singular, person?.what ?? byline].compactMap { $0 }.joined(separator: " · ") }
     /// Nothing of the member's on either side.
     var isUntouched: Bool { shared == nil && (mine == nil || (!mine!.opened && mine!.notes == 0)) }
     var noteCount: Int { mine?.notes ?? 0 }

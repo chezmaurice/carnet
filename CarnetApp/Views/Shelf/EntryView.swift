@@ -227,22 +227,35 @@ struct EntryView: View {
     private var identity: some View {
         HStack(alignment: .top, spacing: 16) {
             CoverImage(shelf: entry, width: 68, height: entry.kind.squareCover ? 68 : 98)
-                .clipShape(RoundedRectangle(cornerRadius: CarnetTheme.coverCornerRadius, style: .continuous))
+                .coverShape(entry.kind)
             VStack(alignment: .leading, spacing: 5) {
                 Text(entry.title)
                     .font(CarnetTheme.display(24))
                     .foregroundStyle(CarnetTheme.ink)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(entry.kindLine)
+                Text(entry.kindLineFull)
                     .font(CarnetTheme.sans(14))
                     .foregroundStyle(CarnetTheme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let from = entry.source?.sharedBy {
                     Text(from.line)
                         .font(CarnetTheme.sans(13))
                         .foregroundStyle(CarnetTheme.inkSoft)
                 }
-                if let meta = identityMeta { GridLabel(meta).padding(.top, 2) }
+                if let meta = identityMeta {
+                    GridLabel(meta).padding(.top, 2).fixedSize(horizontal: false, vertical: true)
+                }
+                if let wikipedia = entry.person?.wikipediaURL {
+                    Link(destination: wikipedia) {
+                        HStack(spacing: 4) {
+                            Text(L("person.wikipedia")).font(CarnetTheme.sans(13, weight: .medium))
+                            Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
+                        }
+                        .foregroundStyle(CarnetTheme.inkSoft)
+                    }
+                    .padding(.top, 4)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -253,6 +266,9 @@ struct EntryView: View {
 
     /// "★★★★ · abandoned · 2026-08-23"
     private var identityMeta: String? {
+        // A person: where they are from and when they lived — not the day
+        // their entry was made.
+        if entry.kind == .people { return entry.person?.line }
         var parts: [String] = []
         if let r = entry.rating, r > 0 { parts.append(String(repeating: "★", count: min(r, 5))) }
         if let s = entry.status, !s.isEmpty { parts.append(s) }

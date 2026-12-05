@@ -658,7 +658,7 @@ struct ShelfRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             CoverImage(shelf: entry, width: 52, height: entry.kind.squareCover ? 52 : 74)
-                .clipShape(RoundedRectangle(cornerRadius: CarnetTheme.coverCornerRadius, style: .continuous))
+                .coverShape(entry.kind)
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)

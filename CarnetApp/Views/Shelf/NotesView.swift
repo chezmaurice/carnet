@@ -219,7 +219,7 @@ private struct NoteRow: View {
     private func entryLine(_ entry: ShelfEntry) -> some View {
         HStack(spacing: 8) {
             CoverImage(shelf: entry, width: 16, height: entry.kind.squareCover ? 16 : 22)
-                .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+                .coverShape(entry.kind, cornerRadius: 2)
             Text(entry.title)
                 .font(CarnetTheme.sans(12.5, weight: .medium))
                 .foregroundStyle(CarnetTheme.inkSoft)

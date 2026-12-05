@@ -282,3 +282,12 @@ struct CoverImage: View {
         }
     }
 }
+
+extension View {
+    /// A cover's outline: rounded corners, and a circle for a person's portrait.
+    func coverShape(_ kind: ShelfKind, cornerRadius: CGFloat = CarnetTheme.coverCornerRadius) -> some View {
+        clipShape(kind.portrait
+            ? AnyShape(Circle())
+            : AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)))
+    }
+}
