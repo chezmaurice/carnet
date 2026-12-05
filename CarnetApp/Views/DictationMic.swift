@@ -33,7 +33,7 @@ struct DictationMic: View {
 
     private var dictation: Dictation { holder.dictation }
     private var language: String {
-        Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier
+        AppLanguage.locale.localizedString(forIdentifier: locale.identifier) ?? locale.identifier
     }
 
     var body: some View {
@@ -47,16 +47,16 @@ struct DictationMic: View {
                 .gridControlChrome(size: size, on: dictation.isListening)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(dictation.isListening ? "Stop dictating" : "Dictate")
+        .accessibilityLabel(dictation.isListening ? L("share.stop_dictation") : L("dictation.dictate"))
         // The first dictation in a language can wait minutes on Apple's
         // model; a spinner alone reads as broken, so say what is happening.
         .popover(isPresented: Binding(get: { dictation.modelDownloadProgress != nil && !downloadNoteClosed },
                                       set: { if !$0 { downloadNoteClosed = true } })) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Apple is downloading the dictation model")
+                Text(L("dictation.download.title"))
                     .font(.subheadline.weight(.semibold))
                 ProgressView(value: dictation.modelDownloadProgress ?? 0)
-                Text("First time only. It carries on if you leave the app; tap the mic to stop waiting.")
+                Text(L("dictation.download.hint"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -101,19 +101,19 @@ struct DictationMic: View {
             if dictation.isListening { dictation.stop() }
             dictation.onFinish = nil
         }
-        .alert("Dictation", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("OK", role: .cancel) {}
+        .alert(L("dictation.title"), isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
+            Button(L("common.ok"), role: .cancel) {}
         } message: {
             Text(message ?? "")
         }
-        .confirmationDialog("Dictate in \(language)?", isPresented: $askConsent, titleVisibility: .visible) {
-            Button("Send audio to Apple") {
+        .confirmationDialog(L("dictation.consent.title", language), isPresented: $askConsent, titleVisibility: .visible) {
+            Button(L("dictation.consent.send")) {
                 allowServer = true
                 start()
             }
-            Button("Cancel", role: .cancel) {}
+            Button(L("common.cancel"), role: .cancel) {}
         } message: {
-            Text("This device has no offline dictation model for \(language), so Carnet can only transcribe it by sending the audio to Apple. Nothing else leaves the device.")
+            Text(L("dictation.consent.body", language))
         }
     }
 
@@ -154,14 +154,14 @@ struct DictationMic: View {
         base = nil
         switch failure {
         case .needsServerConsent: askConsent = true
-        case .speechDenied: message = "Speech recognition is off for Carnet. Turn it on in Settings › Privacy › Speech Recognition."
-        case .micDenied: message = "Microphone access is off for Carnet. Turn it on in Settings › Privacy › Microphone."
-        case .unavailable: message = "Dictation isn't available right now."
-        case .noOnDeviceModel: message = "Dictation for \(language) needs a model that isn't on this device. Add it under Settings › General › Keyboard › Dictation Languages, then try again."
-        case .audioSession: message = "Couldn't take over the microphone."
-        case .audioEngine: message = "Couldn't start recording."
-        case .interrupted: message = "Dictation stopped — something else took the microphone. What was heard is kept."
-        case .transcriptionFailed: message = "Dictation stopped, and the recording could not be transcribed — neither by your household's server nor on this device."
+        case .speechDenied: message = L("dictation.error.speech_denied")
+        case .micDenied: message = L("dictation.error.mic_denied")
+        case .unavailable: message = L("dictation.error.unavailable")
+        case .noOnDeviceModel: message = L("dictation.error.no_offline_model", language)
+        case .audioSession: message = L("dictation.error.audio_session")
+        case .audioEngine: message = L("dictation.error.audio_engine")
+        case .interrupted: message = L("dictation.error.interrupted")
+        case .transcriptionFailed: message = L("dictation.error.transcription_failed")
         }
     }
 }

@@ -34,6 +34,10 @@ final class CarnetNotifications: NSObject, UNUserNotificationCenterDelegate {
     }
     private var pendingTap: (tap: Tap, tag: String?)?
 
+    /// A push about an entry arrived while the app was open: the list should
+    /// be read again (shared with the member, a note on a shared entry).
+    var onEntryPush: (() -> Void)?
+
     private func deliverTap(_ tap: Tap, tag: String?) {
         if let handler = onOpen { handler(tap, tag) } else { pendingTap = (tap, tag) }
     }
@@ -76,12 +80,16 @@ final class CarnetNotifications: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    // Banners even when the app is in the foreground.
+    // Banners even when the app is in the foreground — and a push about an
+    // entry has the list read again, so what was shared is there at once.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        if notification.request.content.userInfo["entry"] is String {
+            Task { @MainActor in CarnetNotifications.shared.onEntryPush?() }
+        }
         completionHandler([.banner, .sound])
     }
 
@@ -111,6 +119,9 @@ final class CarnetRouter {
     /// An entry to open, as the list names it (`<collection>/<locale>/<slug>`)
     /// — set by a `carnet://entry/…` link, consumed by the list.
     var openEntryId: String?
+    /// Bumped when the list may have changed elsewhere (a push about an entry
+    /// shared with the member): the list reads itself again.
+    var shelfStale = 0
 }
 
 // MARK: - App delegate (APNs registration callbacks)

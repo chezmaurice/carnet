@@ -178,16 +178,16 @@ enum ServerDate {
     static func age(_ s: String?, now: Date = Date()) -> String {
         guard let d = parse(s) else { return "" }
         let days = Int(now.timeIntervalSince(d) / 86_400)
-        if days < 1 { return "today" }
-        if days < 14 { return "\(days)d" }
-        if days < 60 { return "\(days / 7)w" }
-        if days < 365 { return "\(days / 30)mo" }
-        return "\(days / 365)y"
+        if days < 1 { return L("model.age.today") }
+        if days < 14 { return L("model.age.days", days) }
+        if days < 60 { return L("model.age.weeks", days / 7) }
+        if days < 365 { return L("model.age.months", days / 30) }
+        return L("model.age.years", days / 365)
     }
 
     /// "19 Sept 2026, 16:28" in the device's locale.
     static func absolute(_ s: String?) -> String {
         guard let d = parse(s) else { return s ?? "" }
-        return d.formatted(date: .abbreviated, time: .shortened)
+        return d.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(AppLanguage.locale))
     }
 }

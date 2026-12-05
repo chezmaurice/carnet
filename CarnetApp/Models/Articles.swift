@@ -262,17 +262,17 @@ enum GardenCollection: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .articles: return "Articles"
-        case .books: return "Books"
-        case .movies: return "Movies"
-        case .series: return "Series"
-        case .podcasts: return "Podcasts"
-        case .games: return "Games"
-        case .people: return "People"
-        case .blog: return "Blog"
-        case .essays: return "Essays"
-        case .notes: return "Notes"
-        case .pages: return "Pages"
+        case .articles: return L("kind.articles")
+        case .books: return L("kind.books")
+        case .movies: return L("kind.collection.movies")
+        case .series: return L("kind.series")
+        case .podcasts: return L("kind.podcasts")
+        case .games: return L("kind.games")
+        case .people: return L("kind.people")
+        case .blog: return L("kind.blog")
+        case .essays: return L("kind.essays")
+        case .notes: return L("notes.title")
+        case .pages: return L("kind.pages")
         }
     }
 

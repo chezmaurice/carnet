@@ -192,7 +192,7 @@ final class CarnetAPI {
         let url = URL(string: "\(baseURL)/api/health")!
         let (data, response) = try await fetch(authed(URLRequest(url: url)))
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-            throw APIError.serverError("Server not reachable")
+            throw APIError.serverError(L("service.server_unreachable"))
         }
         return try JSONDecoder().decode(HealthResponse.self, from: data)
     }
@@ -205,7 +205,7 @@ final class CarnetAPI {
         request.timeoutInterval = 15
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-            throw APIError.serverError("Server not reachable")
+            throw APIError.serverError(L("service.server_unreachable"))
         }
         return try JSONDecoder().decode(HealthResponse.self, from: data)
     }
@@ -394,13 +394,13 @@ final class CarnetAPI {
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             let code = errorMessage(data)
             let messages = [
-                "confirm_mismatch": "The username does not match.",
-                "bad_password": "Wrong password.",
-                "bad_pin": "Wrong PIN.",
-                "last_admin": "You are this household’s only administrator and other people live here: name another administrator first.",
-                "too_many_attempts": "Too many attempts. Try again in a quarter of an hour.",
+                "confirm_mismatch": "mydata.error.confirm_mismatch",
+                "bad_password": "mydata.error.bad_password",
+                "bad_pin": "mydata.error.bad_pin",
+                "last_admin": "mydata.error.last_admin",
+                "too_many_attempts": "mydata.error.too_many_attempts",
             ]
-            throw APIError.serverError(messages[code] ?? code)
+            throw APIError.serverError(messages[code].map { L($0) } ?? code)
         }
     }
 
@@ -410,7 +410,7 @@ final class CarnetAPI {
            let msg = obj["error"] as? String {
             return msg
         }
-        return String(data: data, encoding: .utf8) ?? "Request failed"
+        return String(data: data, encoding: .utf8) ?? L("error.request_failed")
     }
 
     // MARK: - Articles

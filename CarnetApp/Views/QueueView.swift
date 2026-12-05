@@ -14,7 +14,7 @@ struct QueueView: View {
                         Circle()
                             .fill(syncService.isSyncing ? .orange : .green)
                             .frame(width: 8, height: 8)
-                        Text(syncService.isSyncing ? "Syncing..." : "Ready")
+                        Text(syncService.isSyncing ? L("queue.syncing") : L("queue.ready"))
                             .foregroundStyle(.secondary)
                         Spacer()
                         if let date = syncService.lastSyncDate {
@@ -31,7 +31,7 @@ struct QueueView: View {
                         }
                     } label: {
                         HStack {
-                            Label("Sync Now", systemImage: "arrow.triangle.2.circlepath")
+                            Label(L("queue.sync_now"), systemImage: "arrow.triangle.2.circlepath")
                             Spacer()
                             if syncService.isSyncing {
                                 ProgressView()
@@ -52,13 +52,13 @@ struct QueueView: View {
                 if items.isEmpty {
                     Section {
                         ContentUnavailableView(
-                            "Queue Empty",
+                            L("queue.empty"),
                             systemImage: "checkmark.circle",
-                            description: Text("All items have been synced.")
+                            description: Text(L("queue.empty.description"))
                         )
                     }
                 } else {
-                    Section("Pending (\(items.count))") {
+                    Section(L("queue.pending", items.count)) {
                         ForEach(items) { item in
                             HStack {
                                 Image(systemName: iconName(for: item.type))
@@ -81,7 +81,7 @@ struct QueueView: View {
                     }
                 }
             }
-            .navigationTitle("Queue")
+            .navigationTitle(L("queue.title"))
             .onAppear { reload() }
         }
     }

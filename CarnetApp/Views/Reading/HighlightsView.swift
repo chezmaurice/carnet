@@ -16,7 +16,7 @@ struct HighlightsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GridTitle(title: "Highlights", kicker: loading ? nil : "\(highlights.count)")
+            GridTitle(title: L("reading.highlights"), kicker: loading ? nil : "\(highlights.count)")
             GridRule()
             content
         }
@@ -46,7 +46,7 @@ struct HighlightsView: View {
         } else if let error {
             GridMessage(text: error)
         } else if highlights.isEmpty {
-            GridMessage(text: "No highlights yet.\nSelect text while reading to highlight it.",
+            GridMessage(text: L("reading.no_highlights"),
                         systemImage: "highlighter")
         } else {
             ScrollView {
@@ -82,7 +82,7 @@ struct HighlightsView: View {
         do {
             highlights = try await CalibreAPI.highlights(bookId: book.id)
         } catch {
-            self.error = "Couldn't load highlights.\n\(error.localizedDescription)"
+            self.error = L("reading.error.highlights", error.localizedDescription)
         }
         loading = false
     }
@@ -113,7 +113,7 @@ private struct HighlightRow: View {
                     .padding(.leading, 11)
             }
 
-            GridLabel("\(chapterTitle) · tap to jump back", size: 9)
+            GridLabel(L("highlights.jump_back_chapter", chapterTitle), size: 9)
                 .padding(.leading, 11)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

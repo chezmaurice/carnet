@@ -24,7 +24,7 @@ struct NotesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                GridTitle(title: "Notes", kicker: loading ? "What you wrote" : "What you wrote · \(visible.count)")
+                GridTitle(title: L("notes.title"), kicker: loading ? L("notes.kicker") : L("notes.kicker_count", visible.count))
                 if searching { searchField }
                 if loading {
                     GridLoading().frame(minHeight: 240)
@@ -45,7 +45,7 @@ struct NotesView: View {
                     searchFocused = searching
                     if !searching { query = "" }
                 }
-                .accessibilityLabel("Search")
+                .accessibilityLabel(L("shelf.search"))
             }
         }
         .background(CarnetTheme.bg)
@@ -59,7 +59,7 @@ struct NotesView: View {
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.system(size: 14)).foregroundStyle(CarnetTheme.inkMute)
-            TextField("A word of the note, or of its entry", text: $query)
+            TextField(L("notes.search_placeholder"), text: $query)
                 .font(CarnetTheme.sans(15))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -107,14 +107,16 @@ struct NotesView: View {
         f.dateFormat = "yyyy-MM"
         return f
     }()
-    private static let monthOut: DateFormatter = {
+    /// In the member's language, not the device's.
+    private static var monthOut: DateFormatter {
         let f = DateFormatter()
-        f.dateFormat = "LLLL yyyy"
+        f.locale = AppLanguage.locale
+        f.setLocalizedDateFormatFromTemplate("LLLLyyyy")
         return f
-    }()
+    }
 
     private func monthLabel(_ key: String) -> String {
-        guard let date = Self.monthIn.date(from: key) else { return "Undated" }
+        guard let date = Self.monthIn.date(from: key) else { return L("notes.undated") }
         return Self.monthOut.string(from: date)
     }
 
@@ -122,8 +124,8 @@ struct NotesView: View {
         VStack(spacing: 0) {
             if visible.isEmpty {
                 GridRule()
-                Text(notes.isEmpty ? "Nothing here yet. A note you write on an entry is kept here too."
-                                   : "Nothing matches.")
+                Text(notes.isEmpty ? L("notes.empty")
+                                   : L("shelf.empty.matches"))
                     .font(CarnetTheme.caption)
                     .foregroundStyle(CarnetTheme.inkHint)
                     .multilineTextAlignment(.center)
@@ -174,7 +176,7 @@ struct NotesView: View {
             loading = false
         } catch {
             if error.isCancellation { return }
-            if notes.isEmpty { self.error = "Couldn't load your notes.\n\(error.localizedDescription)" }
+            if notes.isEmpty { self.error = L("notes.load_failed", error.localizedDescription) }
             loading = false
         }
     }

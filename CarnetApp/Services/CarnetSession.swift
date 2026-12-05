@@ -43,7 +43,7 @@ final class CarnetSession {
 
     private var currentIndex: Int? { households.firstIndex { $0.id == currentHouseholdId } }
     var currentHousehold: Household? { currentIndex.map { households[$0] } }
-    var currentHouseholdName: String { currentHousehold?.name ?? "Household" }
+    var currentHouseholdName: String { currentHousehold?.name ?? L("service.household") }
 
     /// The active member's chosen language (`AppLanguage.chosen`), observed so
     /// the interface is redrawn in it when it is learnt or changes.
@@ -206,11 +206,14 @@ final class CarnetSession {
     }
 
     /// The language the active member chose in Maurice, read again from the
-    /// household; kept as it was when the server cannot say.
+    /// household, which holds it; kept as it was when the server cannot say.
+    /// No choice there (they follow the device) clears the one kept here.
     func refreshLanguage() async {
-        guard let id = activeMemberId, let token = tokenForMember(id),
-              let chosen = try? await CarnetAPI.chosenLocale(token: token) else { return }
-        AppLanguage.set(chosen, for: id)
+        guard let id = activeMemberId, let token = tokenForMember(id) else { return }
+        // Not `try?`: it would fold « the server could not say » into « no choice ».
+        let answer: String?
+        do { answer = try await CarnetAPI.chosenLocale(token: token) } catch { return }
+        AppLanguage.set(answer, for: id)
         if language != AppLanguage.chosen { language = AppLanguage.chosen }
     }
 

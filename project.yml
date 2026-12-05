@@ -107,6 +107,9 @@ targets:
         type: folder
         buildPhase: resources
       - path: Shared
+      # The app's words: Shared/ speaks the member's language (L10n.swift).
+      - path: CarnetApp/Services/L10n.swift
+      - path: CarnetApp/Localizable.xcstrings
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: eu.chezmaurice.carnet.app.safari

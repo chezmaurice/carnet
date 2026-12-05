@@ -27,15 +27,15 @@ struct GardenEntryView: View {
                 header
 
                 if let card = entry.card {
-                    faceCard(title: "Card", subtitle: "The published page", face: card,
+                    faceCard(title: L("garden.card"), subtitle: L("garden.card_hint"), face: card,
                              system: "rectangle.portrait.on.rectangle.portrait")
                 }
                 if let fiche = entry.fiche {
-                    faceCard(title: "Fiche", subtitle: "The working notes behind it", face: fiche,
+                    faceCard(title: L("garden.fiche"), subtitle: L("garden.fiche_hint"), face: fiche,
                              system: "note.text")
                 }
                 if entry.card == nil && entry.fiche == nil {
-                    GridMessage(text: "This entry has no files.")
+                    GridMessage(text: L("garden.no_files"))
                 }
             }
             .padding(.bottom, 24)
@@ -104,23 +104,23 @@ struct GardenEntryView: View {
             VStack(spacing: 0) {
                 // A guest has no garden: no page, no checkout (`CarnetSession.isGuest`).
                 if let path = face.webPath, !session.isGuest {
-                    linkRow("Read in browser", system: "safari") {
+                    linkRow(L("garden.read_in_browser"), system: "safari") {
                         Task { if let url = await GardenLinks.webURL(path) { openURL(url) } }
                     }
                     GridRule()
                 }
                 if !session.isGuest, let url = GardenLinks.workingCopyURL(file: face.file, username: username) {
-                    linkRow("Edit in Working Copy", system: "square.and.pencil") { openURL(url) }
+                    linkRow(L("entry.menu.working_copy"), system: "square.and.pencil") { openURL(url) }
                     GridRule()
                 }
                 if !session.isGuest, let url = GardenLinks.obsidianURL(file: face.file, username: username) {
-                    linkRow("Open in Obsidian", system: "diamond") { openURL(url) }
+                    linkRow(L("entry.menu.obsidian"), system: "diamond") { openURL(url) }
                     GridRule()
                 }
                 // For the Mac (or any device where the vault lives elsewhere):
                 // the link travels via the clipboard / Universal Clipboard.
                 if !session.isGuest, let url = GardenLinks.obsidianURL(file: face.file, username: username) {
-                    linkRow("Copy Obsidian link", system: "doc.on.doc") {
+                    linkRow(L("entry.menu.obsidian_link"), system: "doc.on.doc") {
                         UIPasteboard.general.string = url.absoluteString
                     }
                 }

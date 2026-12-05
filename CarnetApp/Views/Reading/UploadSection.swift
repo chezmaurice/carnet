@@ -19,7 +19,7 @@ struct UploadSection: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GridHeader(title: "Upload", kicker: "Add a book", menu: onMenu)
+            GridHeader(title: L("upload.title"), kicker: L("upload.kicker"), menu: onMenu)
             GridRule()
 
             VStack(spacing: 18) {
@@ -29,12 +29,12 @@ struct UploadSection: View {
                     .font(.system(size: 40, weight: .light))
                     .foregroundStyle(CarnetTheme.inkHint)
 
-                Text("Add an ebook to your library")
+                Text(L("upload.prompt"))
                     .font(CarnetTheme.sans(15))
                     .foregroundStyle(CarnetTheme.inkSoft)
                     .multilineTextAlignment(.center)
 
-                GridButton(title: uploading ? "Uploading…" : "Upload a file",
+                GridButton(title: uploading ? L("upload.uploading") : L("upload.button"),
                            systemImage: "arrow.up.doc", primary: true) {
                     importing = true
                 }
@@ -73,9 +73,9 @@ struct UploadSection: View {
         do {
             let data = try Data(contentsOf: url)
             let added = try await CarnetAPI.addBookToCalibre(data: data, filename: url.lastPathComponent)
-            result = Result(ok: true, text: "Added “\(added.filename ?? url.lastPathComponent)” to your library. Open Reading to find it.")
+            result = Result(ok: true, text: L("upload.added", added.filename ?? url.lastPathComponent))
         } catch {
-            result = Result(ok: false, text: "Couldn’t add that file.\n\(error.localizedDescription)")
+            result = Result(ok: false, text: L("upload.failed", error.localizedDescription))
         }
         uploading = false
     }

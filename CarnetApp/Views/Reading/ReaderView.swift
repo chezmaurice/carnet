@@ -103,9 +103,9 @@ struct ReaderView: View {
         }
         .sheet(item: $editor) { ed in editorSheet(ed) }
         .overlay { if openingMaurice { ProgressView().tint(CarnetTheme.inkMute) } }
-        .alert("Maurice could not be opened",
+        .alert(L("reader.maurice_failed"),
                isPresented: Binding(get: { mauriceFailure != nil }, set: { if !$0 { mauriceFailure = nil } })) {
-            Button("OK", role: .cancel) {}
+            Button(L("common.ok"), role: .cancel) {}
         } message: {
             Text(mauriceFailure ?? "")
         }
@@ -146,7 +146,7 @@ struct ReaderView: View {
                     .gridControlChrome(size: 40)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isBookmarked ? "Remove bookmark" : "Bookmark this chapter")
+            .accessibilityLabel(isBookmarked ? L("reader.bookmark_remove") : L("reader.bookmark_add"))
         }
     }
 
@@ -189,7 +189,7 @@ struct ReaderView: View {
 
     private var chapterMeta: String {
         let n = chapterHighlights.count
-        let marks = n == 0 ? "" : " · \(n) highlight\(n == 1 ? "" : "s")"
+        let marks = n == 0 ? "" : " · " + (n == 1 ? L("reader.highlights.one") : L("reader.highlights.other", n))
         return "\(chapter.readingMinutes) min\(marks)"
     }
 
@@ -295,14 +295,14 @@ struct ReaderView: View {
                 // Write, or talk it over. The note goes on the member's side
                 // of the book's entry, with this chapter's name; Maurice opens
                 // on this chapter, with the fiche and the book up to here.
-                panelIcon(label: "Note") {
+                panelIcon(label: L("share.note")) {
                     Image(systemName: "pencil").font(.system(size: 15, weight: .medium))
                         .foregroundStyle(CarnetTheme.accentInk)
                         .frame(width: 44, height: 36)
                         .background(Capsule().fill(CarnetTheme.accent))
                 } action: { takingNote = true }
                 if MauriceApp.installed {
-                    panelIcon(label: "Talk about this chapter with Maurice") {
+                    panelIcon(label: L("reader.talk_chapter")) {
                         MauriceMark(size: 36)
                     } action: { talkToMaurice() }
                 }
@@ -330,22 +330,22 @@ struct ReaderView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(system == "chevron.left" ? "Previous chapter" : "Next chapter")
+        .accessibilityLabel(system == "chevron.left" ? L("reader.previous_chapter") : L("reader.next_chapter"))
     }
 
     // MARK: - Note sheet
 
     private var noteSheet: some View {
         VStack(alignment: .leading, spacing: 14) {
-            GridLabel("Note · \(chapter.title)")
+            GridLabel(L("share.note") + " · \(chapter.title)")
             TextEditor(text: $note)
                 .font(CarnetTheme.sans(15))
                 .frame(minHeight: 120)
                 .carnetField()
             HStack {
                 Spacer()
-                GridButton(title: "Cancel", small: true) { showNote = false }
-                GridButton(title: "Save", primary: true, small: true) { saveNote() }
+                GridButton(title: L("common.cancel"), small: true) { showNote = false }
+                GridButton(title: L("note.edit.save"), primary: true, small: true) { saveNote() }
             }
         }
         .padding(20)
@@ -404,7 +404,7 @@ struct ReaderView: View {
                 if view == .summary {
                     let s = try await CalibreAPI.chapterSummary(bookId: book.id, slug: chapter.slug)
                     text = s.summary ?? ""
-                    if !s.exists { error = "No summary for this chapter yet." }
+                    if !s.exists { error = L("reader.no_chapter_summary") }
                     else if let sum = s.summary { BookCache.cacheChapterSummary(bookId: book.id, slug: chapter.slug, text: sum) }
                 } else {
                     let full = try await CalibreAPI.chapter(bookId: book.id, slug: chapter.slug).text
@@ -412,7 +412,7 @@ struct ReaderView: View {
                     BookCache.cacheChapterText(bookId: book.id, slug: chapter.slug, text: full)
                 }
             } catch {
-                self.error = "Couldn't load this chapter.\n\(error.localizedDescription)"
+                self.error = L("reader.error.chapter", error.localizedDescription)
                 loading = false
                 return
             }
@@ -514,7 +514,7 @@ struct ReaderView: View {
             } else if talk {
                 await MainActor.run {
                     openingMaurice = false
-                    mauriceFailure = "The highlight could not be saved."
+                    mauriceFailure = L("reader.highlight_not_saved")
                 }
             }
         }

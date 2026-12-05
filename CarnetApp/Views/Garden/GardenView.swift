@@ -10,9 +10,9 @@ enum GardenSort: String, GridSortChoice {
     static var defaultChoice: GardenSort { .edited }
     var label: String {
         switch self {
-        case .edited: return "Last written on"
-        case .date: return "Entry date"
-        case .title: return "Title"
+        case .edited: return L("garden.sort.edited")
+        case .date: return L("garden.sort.date")
+        case .title: return L("garden.sort.title")
         }
     }
 }
@@ -61,13 +61,13 @@ struct GardenView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                GridHeader(title: "Notes",
-                           kicker: loading ? nil : (offlineCache ? "Offline · \(visibleEntries.count)" : "\(visibleEntries.count)"),
+                GridHeader(title: L("garden.title"),
+                           kicker: loading ? nil : (offlineCache ? L("garden.offline_count", visibleEntries.count) : "\(visibleEntries.count)"),
                            menu: onMenu) {
                     HStack(spacing: 7) {
                         Menu {
-                            Picker("Type", selection: $filter) {
-                                Text("All").tag("")
+                            Picker(L("garden.filter.type"), selection: $filter) {
+                                Text(L("garden.filter.all")).tag("")
                                 ForEach(presentCollections) { c in
                                     Label(c.label, systemImage: c.symbol).tag(c.rawValue)
                                 }
@@ -108,7 +108,7 @@ struct GardenView: View {
         ScrollView {
             VStack(spacing: 0) {
                 if searching {
-                    TextField("Search title", text: $query)
+                    TextField(L("garden.search_title"), text: $query)
                         .font(CarnetTheme.mono(13))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -125,7 +125,7 @@ struct GardenView: View {
                         GridLabel(active.label, size: 9.5, color: CarnetTheme.inkSoft)
                         Spacer(minLength: 0)
                         Button { filter = "" } label: {
-                            GridLabel("Clear", size: 9.5, color: CarnetTheme.accent)
+                            GridLabel(L("garden.filter.clear"), size: 9.5, color: CarnetTheme.accent)
                         }
                         .buttonStyle(.plain)
                     }
@@ -137,7 +137,7 @@ struct GardenView: View {
                 GridRule()
 
                 if visibleEntries.isEmpty {
-                    Text("Nothing here")
+                    Text(L("garden.empty"))
                         .font(CarnetTheme.caption)
                         .foregroundStyle(CarnetTheme.inkHint)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -221,7 +221,7 @@ struct GardenView: View {
                 offlineCache = true
                 self.error = nil
             } else if entries.isEmpty {
-                self.error = "Couldn't load your notes.\n\(error.localizedDescription)"
+                self.error = L("garden.load_failed", error.localizedDescription)
             }
             loading = false
         }
@@ -258,8 +258,8 @@ private struct GardenEntryRow: View {
                 .padding(.top, 2)
 
                 HStack(spacing: 14) {
-                    if entry.card != nil { GridLabel("Card", size: 9.5) }
-                    if entry.fiche != nil { GridLabel("Fiche", size: 9.5, color: CarnetTheme.inkSoft) }
+                    if entry.card != nil { GridLabel(L("garden.card"), size: 9.5) }
+                    if entry.fiche != nil { GridLabel(L("garden.fiche"), size: 9.5, color: CarnetTheme.inkSoft) }
                 }
                 .padding(.top, 9)
             }

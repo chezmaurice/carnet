@@ -23,8 +23,8 @@ enum ShelfSort: String, GridSortChoice {
     static var defaultChoice: ShelfSort { .activity }
     var label: String {
         switch self {
-        case .activity: return "Last touched"
-        case .title: return "Title"
+        case .activity: return L("shelf.sort.activity")
+        case .title: return L("shelf.sort.title")
         }
     }
 }
@@ -71,9 +71,14 @@ struct ShelfView: View {
     @AppStorage("carnet.shelf.sort") private var sortRaw = ShelfSort.defaultChoice.rawValue
     @Environment(CarnetRouter.self) private var router
     @Environment(CarnetSession.self) private var session
+    @Environment(\.scenePhase) private var scenePhase
 
+    /// Only the kinds the list has a chip for count: a kind ticked earlier
+    /// (by another member on this device, or emptied since) would otherwise
+    /// hide every row with no chip left to untick it.
     private var ticked: Set<ShelfKind> {
-        Set(kindsRaw.split(separator: ",").compactMap { ShelfKind(rawValue: String($0)) })
+        let shown = Set(kinds.map(\.kind))
+        return Set(kindsRaw.split(separator: ",").compactMap { ShelfKind(rawValue: String($0)) }).intersection(shown)
     }
     private var sort: ShelfSort { ShelfSort(rawValue: sortRaw) ?? .defaultChoice }
 
@@ -117,14 +122,14 @@ struct ShelfView: View {
                             .frame(width: 40, height: 40)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Menu")
+                    .accessibilityLabel(L("shelf.menu"))
                 } trailing: {
                     GridIconButton(systemName: "magnifyingglass", primary: searching, size: 40) {
                         withAnimation(.easeOut(duration: 0.18)) { searching.toggle() }
                         searchFocused = searching
                         if !searching { query = "" }
                     }
-                    .accessibilityLabel("Search")
+                    .accessibilityLabel(L("shelf.search"))
                     GridSortMenu<ShelfSort>(raw: $sortRaw, size: 40)
                 }
             }
@@ -176,6 +181,15 @@ struct ShelfView: View {
         .task { await session.refreshMembers() }
         .task { await session.refreshHouseholdIdentities() }
         .task(id: session.activeMemberId) { await session.refreshLanguage() }
+        // What changed while the app was away — an entry shared with the
+        // member, a language chosen in Maurice — is read again on return, and
+        // at once when a push about an entry arrives with the app open.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, didStartLoad else { return }
+            Task { await fetch() }
+            Task { await session.refreshLanguage() }
+        }
+        .onChange(of: router.shelfStale) { _, _ in Task { await fetch() } }
         .task { openPendingConversation() }
         .onChange(of: router.openConversationId) { _, _ in openPendingConversation() }
         .task { openPendingEntry() }
@@ -247,12 +261,12 @@ struct ShelfView: View {
                 Spacer(minLength: 0)
                 if showArchived {
                     Button { setShowArchived(false) } label: {
-                        GridLabel("Back to the list", color: CarnetTheme.ink).underline()
+                        GridLabel(L("shelf.back_to_list"), color: CarnetTheme.ink).underline()
                     }
                     .buttonStyle(.plain)
                 } else if !ticked.isEmpty {
                     Button { kindsRaw = "" } label: {
-                        GridLabel("Show all", color: CarnetTheme.ink).underline()
+                        GridLabel(L("give.show_all"), color: CarnetTheme.ink).underline()
                     }
                     .buttonStyle(.plain)
                 }
@@ -269,17 +283,18 @@ struct ShelfView: View {
     }
 
     private var kicker: String {
-        if loading { return showArchived ? "Archived" : "Everything" }
-        let kindsShown = ticked.isEmpty ? "Everything"
+        if loading { return L(showArchived ? "shelf.archived" : "shelf.everything") }
+        let kindsShown = ticked.isEmpty ? L("shelf.everything")
             : ShelfKind.allCases.filter(ticked.contains).map(\.label).joined(separator: ", ")
-        let scope = showArchived ? (ticked.isEmpty ? "Archived" : "Archived · \(kindsShown)") : kindsShown
-        return "\(offlineCache ? "Offline · " : "")\(scope) · \(visible.count)"
+        let scope = showArchived ? (ticked.isEmpty ? L("shelf.archived") : L("shelf.archived_kinds", kindsShown)) : kindsShown
+        let line = "\(scope) · \(visible.count)"
+        return offlineCache ? L("shelf.offline", line) : line
     }
 
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").font(.system(size: 14)).foregroundStyle(CarnetTheme.inkMute)
-            TextField("Title or author", text: $query)
+            TextField(L("link_book.search"), text: $query)
                 .font(CarnetTheme.sans(15))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -314,7 +329,7 @@ struct ShelfView: View {
         VStack(spacing: 0) {
             GridRule()
             if visible.isEmpty {
-                Text(!entries.isEmpty ? "Nothing matches." : showArchived ? "Nothing archived." : "Nothing here yet.")
+                Text(L(!entries.isEmpty ? "shelf.empty.matches" : showArchived ? "shelf.empty.archived" : "shelf.empty.nothing"))
                     .font(CarnetTheme.caption)
                     .foregroundStyle(CarnetTheme.inkHint)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -362,14 +377,14 @@ struct ShelfView: View {
                 HStack(spacing: 12) {
                     CoverImage(shelf: entry, width: 28, height: 40)
                     VStack(alignment: .leading, spacing: 3) {
-                        GridLabel("Continue · \(entry.source?.progress?.chapterTitle ?? "")", size: 9.5).lineLimit(1)
+                        GridLabel(L("shelf.continue", entry.source?.progress?.chapterTitle ?? ""), size: 9.5).lineLimit(1)
                         Text(entry.title)
                             .font(CarnetTheme.sans(14, weight: .medium))
                             .foregroundStyle(CarnetTheme.ink)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                    GridButton(title: "Resume", systemImage: "book", primary: true, small: true) {
+                    GridButton(title: L("shelf.resume"), systemImage: "book", primary: true, small: true) {
                         path.append(ShelfRoute.resume(bookId: bookId, title: entry.title, byline: entry.byline))
                     }
                 }
@@ -402,7 +417,7 @@ struct ShelfView: View {
                     HStack(spacing: 11) {
                         MemberBadge(member: session.activeMember, size: 36)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(session.activeMember?.display_name ?? "Sign in")
+                            Text(session.activeMember?.display_name ?? L("shelf.sign_in"))
                                 .font(CarnetTheme.sans(15, weight: .semibold))
                                 .foregroundStyle(CarnetTheme.ink)
                             GridLabel(session.currentHouseholdName, size: 9)
@@ -416,15 +431,15 @@ struct ShelfView: View {
                 }
                 .buttonStyle(.plain)
                 GridRule().padding(.horizontal, 14)
-                menuRow("Entries", system: "doc.text", count: entries.isEmpty || showArchived ? nil : "\(entries.count)", current: !showArchived) {
+                menuRow(L("shelf.menu.entries"), system: "doc.text", count: entries.isEmpty || showArchived ? nil : "\(entries.count)", current: !showArchived) {
                     menuOpen = false
                     setShowArchived(false)
                 }
-                menuRow("Archived", system: "archivebox", count: nil, current: showArchived) {
+                menuRow(L("shelf.archived"), system: "archivebox", count: nil, current: showArchived) {
                     menuOpen = false
                     setShowArchived(!showArchived)
                 }
-                menuRow("Notes", system: "note.text", count: nil, current: false) {
+                menuRow(L("notes.title"), system: "note.text", count: nil, current: false) {
                     menuOpen = false
                     path.append(ShelfRoute.notes)
                 }
@@ -537,7 +552,7 @@ struct ShelfView: View {
                 offlineCache = true
                 self.error = nil
             } else if entries.isEmpty {
-                self.error = "Couldn't load your entries.\n\(error.localizedDescription)"
+                self.error = L("shelf.load_failed", error.localizedDescription)
             }
             loading = false
         }
@@ -679,14 +694,14 @@ struct StateLine: View {
             // than « Not opened ».
             GridLabel(from.line, size: 9.5, color: CarnetTheme.inkSoft)
         } else if entry.isUntouched, !entry.isShared {
-            GridLabel("Not opened", size: 9.5, color: CarnetTheme.inkHint)
+            GridLabel(L("shelf.not_opened"), size: 9.5, color: CarnetTheme.inkHint)
         } else {
             HStack(spacing: 7) {
                 // Who else writes on it: its owner when it is someone else's,
                 // the members it is shared with when it is the reader's own.
                 if entry.isShared { AvatarStack(people: entry.people, size: 16) }
                 if entry.noteCount > 0 {
-                    GridLabel("\(entry.noteCount) \(entry.noteCount == 1 ? "note" : "notes")", size: 9.5)
+                    GridLabel((entry.noteCount == 1 ? L("notefmt.notes.one") : L("notefmt.notes.other", entry.noteCount)), size: 9.5)
                 }
                 if entry.noteCount > 0, entry.shared != nil {
                     GridLabel("·", size: 9.5)
@@ -706,16 +721,16 @@ struct SourceColumn: View {
             if source.isBook {
                 let p = source.progress
                 VStack(alignment: .trailing, spacing: 6) {
-                    GridLabel(p == nil ? "Unread" : p!.finished ? "Read" : "\(Int((p!.fraction * 100).rounded())) %",
+                    GridLabel(p == nil ? L("shelf.status.unread") : p!.finished ? L("shelf.status.read") : "\(Int((p!.fraction * 100).rounded())) %",
                               size: 9.5, color: p == nil ? CarnetTheme.inkMute : CarnetTheme.ink)
                     GridBar(value: p?.fraction ?? 0, width: 44, accentWhenFull: false)
                 }
                 .frame(width: 52, alignment: .trailing)
             } else if source.captured ?? false {
-                GridLabel("\(source.readingMinutes ?? 1) min", size: 9.5, color: CarnetTheme.ink)
+                GridLabel(L("notefmt.minutes", source.readingMinutes ?? 1), size: 9.5, color: CarnetTheme.ink)
                     .frame(width: 52, alignment: .trailing)
             } else {
-                GridLabel("Link only", size: 9.5)
+                GridLabel(L("shelf.link_only"), size: 9.5)
                     .frame(width: 64, alignment: .trailing)
             }
         }

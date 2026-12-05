@@ -56,8 +56,8 @@ struct ReaderModeSwitch: View {
 
     var body: some View {
         GridSegmentPair {
-            GridSegment(label: "Text", on: mode == .full) { mode = .full }
-            GridSegment(label: "Summary", on: mode == .summary, enabled: summaryEnabled) { mode = .summary }
+            GridSegment(label: L("reading.text"), on: mode == .full) { mode = .full }
+            GridSegment(label: L("reading.summary"), on: mode == .summary, enabled: summaryEnabled) { mode = .summary }
         }
     }
 }
@@ -77,7 +77,7 @@ struct ReaderFontButton: View {
                 .gridControlChrome(size: 40)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Text size")
+        .accessibilityLabel(L("reader.text_size"))
     }
 }
 

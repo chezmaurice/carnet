@@ -28,10 +28,10 @@ struct DomainsShelfView: View {
         ScrollView {
             VStack(spacing: 0) {
                 if let shelf {
-                    GridTitle(title: "Domains", kicker: loading ? "Maurice" : "Maurice · \(domains.count)")
+                    GridTitle(title: L("domains.title"), kicker: loading ? "Maurice" : "Maurice · \(domains.count)")
                     ShelfToggle(shelf: shelf)
                 } else {
-                    GridTitle(title: "Maurice", kicker: "What Maurice keeps on you")
+                    GridTitle(title: "Maurice", kicker: L("domains.kicker"))
                 }
                 if loading {
                     GridLoading().frame(minHeight: 240)
@@ -65,7 +65,7 @@ struct DomainsShelfView: View {
         VStack(spacing: 0) {
             if domains.isEmpty && companions.isEmpty && opened.isEmpty {
                 GridRule()
-                Text("Nothing here yet. A domain is a part of your life Maurice follows, with a brief he keeps on it; domains are made in the Maurice app until Maurice proposes them himself.")
+                Text(L("domains.empty"))
                     .font(CarnetTheme.subheadline)
                     .foregroundStyle(CarnetTheme.inkSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,7 +74,7 @@ struct DomainsShelfView: View {
             }
 
             if !opened.isEmpty {
-                sectionLabel("Opened by Maurice")
+                sectionLabel(L("domains.opened_by_maurice"))
                 GridRule()
                 ForEach(opened) { c in
                     NavigationLink(value: OpenedConversationRoute(id: c.id)) {
@@ -86,7 +86,7 @@ struct DomainsShelfView: View {
             }
 
             if !domains.isEmpty {
-                sectionLabel("Domains")
+                sectionLabel(L("domains.title"))
                 GridRule()
                 ForEach(domains) { d in
                     NavigationLink(value: d) {
@@ -99,7 +99,7 @@ struct DomainsShelfView: View {
             }
 
             if !companions.isEmpty {
-                sectionLabel("Reading companions")
+                sectionLabel(L("domains.companions"))
                 GridRule()
                 ForEach(companions) { c in
                     Button { open(c) } label: {
@@ -112,7 +112,7 @@ struct DomainsShelfView: View {
             }
 
             if !domains.isEmpty || !companions.isEmpty {
-                Text("A brief is what Maurice keeps on a domain and reads in every conversation you have alone with him. Correct it, and that is what he reads from the next turn on. A reading companion follows one book at your reading position; its conversation lives in the Maurice app.")
+                Text(L("domains.about"))
                     .font(CarnetTheme.caption)
                     .foregroundStyle(CarnetTheme.inkMute)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,7 +156,7 @@ struct DomainsShelfView: View {
         } catch {
             if error.isCancellation { loading = false; return }
             if domains.isEmpty && opened.isEmpty {
-                self.error = "Couldn't load your domains.\n\(error.localizedDescription)"
+                self.error = L("domains.load_failed", error.localizedDescription)
             }
         }
         loading = false
@@ -174,10 +174,10 @@ private struct DomainRow: View {
     let domain: DomainSummary
 
     private var line: String {
-        guard domain.isMine else { return "Shared with you" }
-        guard let b = domain.brief else { return "No brief yet" }
+        guard domain.isMine else { return L("entry.share.with_you") }
+        guard let b = domain.brief else { return L("domains.no_brief") }
         let age = ServerDate.age(b.updated_at)
-        return (b.byMember ? "In your words" : "Written by Maurice") + (age.isEmpty ? "" : " · \(age)")
+        return (b.byMember ? L("domain.by_member") : L("domain.by_maurice")) + (age.isEmpty ? "" : " · \(age)")
     }
 
     var body: some View {
@@ -227,7 +227,7 @@ private struct CompanionRow: View {
                     Text(t).font(CarnetTheme.sans(12.5)).foregroundStyle(CarnetTheme.inkMute)
                         .padding(.top, 2).lineLimit(2)
                 }
-                GridLabel(companion.conversation_id == nil ? "No conversation yet" : "Conversation in the Maurice app",
+                GridLabel(companion.conversation_id == nil ? L("domains.companion.no_conversation") : L("domains.companion.in_maurice"),
                           size: 9.5, color: CarnetTheme.inkMute)
                     .padding(.top, 9)
             }
@@ -257,10 +257,10 @@ private struct OpenedConversationRow: View {
                     .foregroundStyle(CarnetTheme.ink)
                     .lineLimit(2)
                 HStack(spacing: 10) {
-                    GridLabel("Opened by Maurice", size: 9.5, color: CarnetTheme.inkSoft)
+                    GridLabel(L("domains.opened_by_maurice"), size: 9.5, color: CarnetTheme.inkSoft)
                     let age = ServerDate.age(conversation.created_at)
                     if !age.isEmpty { GridLabel(age, size: 9.5) }
-                    if conversation.isUnread { GridLabel("Unread", size: 9.5, color: CarnetTheme.accent) }
+                    if conversation.isUnread { GridLabel(L("domains.unread"), size: 9.5, color: CarnetTheme.accent) }
                 }
                 .padding(.top, 9)
             }

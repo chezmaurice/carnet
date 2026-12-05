@@ -1235,7 +1235,7 @@ private final class CodeCopyButton: UIButton {
                                withConfiguration: UIImage.SymbolConfiguration(pointSize: 10))
         config.imagePadding = 4
         config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4)
-        var title = AttributedString(copied ? "Copied" : "Copy")
+        var title = AttributedString(copied ? L("browser.connect.copied") : L("give.self.copy"))
         title.font = .systemFont(ofSize: 11)
         config.attributedTitle = title
         config.baseForegroundColor = color

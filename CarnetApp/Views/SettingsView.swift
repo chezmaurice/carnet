@@ -22,9 +22,9 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Account") {
+                Section(L("settings.account")) {
                     if let active = session.activeMember {
-                        LabeledContent("Signed in as", value: active.display_name)
+                        LabeledContent(L("settings.signed_in_as"), value: active.display_name)
                     }
                     ForEach(session.deviceMembers.filter { $0.id != session.activeMemberId }) { member in
                         Button {
@@ -40,10 +40,10 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    Button("Sign out") {
+                    Button(L("settings.disconnect")) {
                         if let id = session.activeMemberId { session.logoutMember(id) }
                     }
-                    Button("Disconnect server", role: .destructive) {
+                    Button(L("settings.disconnect_server"), role: .destructive) {
                         session.unpair()
                     }
                 }
@@ -59,7 +59,7 @@ struct SettingsView: View {
                         commitAndPing()
                     } label: {
                         HStack {
-                            Text("Save & test connection")
+                            Text(L("settings.save_and_test"))
                             Spacer()
                             if isPinging {
                                 ProgressView()
@@ -72,9 +72,9 @@ struct SettingsView: View {
                     }
                     .disabled(isPinging || serverURLDraft.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: {
-                    Text("API Server")
+                    Text(L("settings.api_server"))
                 } footer: {
-                    Text("The address of your Maurice household server.")
+                    Text(L("settings.api_server.footer"))
                 }
 
                 Section {
@@ -82,31 +82,31 @@ struct SettingsView: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
-                    TextField("Working Copy repo", text: $workingCopyRepo)
+                    TextField(L("settings.working_copy_repo"), text: $workingCopyRepo)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
-                    TextField("Obsidian vault", text: $obsidianVault)
+                    TextField(L("settings.obsidian_vault"), text: $obsidianVault)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
                 } header: {
-                    Text("Site & copy")
+                    Text(L("settings.site_copy"))
                 } footer: {
-                    Text("Where your site is served (defaults to the API host on :4321), and the names of the Working Copy repo / Obsidian vault holding your copy of your notes (default: your username).")
+                    Text(L("settings.site_copy.footer"))
                 }
 
                 Section {
-                    Toggle("Transcribe on the household server", isOn: $preferHousehold)
+                    Toggle(L("settings.dictation.transcribe_on_server"), isOn: $preferHousehold)
                 } header: {
-                    Text("Dictation")
+                    Text(L("dictation.title"))
                 } footer: {
-                    Text("Your household's server hears the whole recording at once (Whisper), which gets punctuation and names right far more often than the device. The device still writes the words as you speak; the server's text replaces them when you stop. On a home server the audio stays in the house. Turn this off to keep dictation on this device.")
+                    Text(L("settings.dictation.footer"))
                 }
 
-                Section("About") {
-                    LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                Section(L("settings.about")) {
+                    LabeledContent(L("settings.version"), value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(L("settings.title"))
             .onAppear { serverURLDraft = session.serverURL ?? "" }
         }
     }
@@ -134,7 +134,7 @@ struct SettingsView: View {
         defer { isPinging = false }
         do {
             let health = try await CarnetAPI.health()
-            pingResult = health.status == "ok" ? "OK" : "Error"
+            pingResult = health.status == "ok" ? "OK" : L("settings.ping_error")
         } catch {
             pingResult = error.localizedDescription
         }

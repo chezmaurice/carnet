@@ -264,7 +264,7 @@ struct EntryView: View {
         HStack(spacing: 10) {
             ForEach(entry.translations, id: \.id) { t in
                 HStack(spacing: 7) {
-                    GridLabel("Also in \(t.locale)", size: 9.5)
+                    GridLabel(L("entrypage.also_in", t.locale), size: 9.5)
                     if let s = t.shared { StateMark(state: s.state.mark) }
                 }
             }
@@ -282,11 +282,11 @@ struct EntryView: View {
             let p = source.progress
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    GridLabel("The book · \(source.chapters ?? 0) chapters", size: 9.5)
+                    GridLabel(L("entrypage.book_chapters", source.chapters ?? 0), size: 9.5)
                     Spacer(minLength: 0)
                     NavigationLink(value: bookStub(bookId)) {
                         HStack(spacing: 3) {
-                            Text("Chapters").font(CarnetTheme.sans(13, weight: .medium))
+                            Text(L("entrypage.chapters")).font(CarnetTheme.sans(13, weight: .medium))
                             Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                         }
                         .foregroundStyle(CarnetTheme.ink)
@@ -295,14 +295,14 @@ struct EntryView: View {
                 }
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 7) {
-                        Text(p?.chapterTitle ?? (p == nil ? "Not started" : "In progress"))
+                        Text(p?.chapterTitle ?? (p == nil ? L("entrypage.not_started") : L("entrypage.in_progress")))
                             .font(CarnetTheme.sans(14.5, weight: .medium))
                             .foregroundStyle(CarnetTheme.ink)
                             .lineLimit(1)
                         GridBar(value: p?.fraction ?? 0, accentWhenFull: false)
                     }
                     NavigationLink(value: ShelfRoute.resume(bookId: bookId, title: entry.title, byline: entry.byline)) {
-                        PrimaryLabel(title: p == nil ? "Read" : "Resume", systemImage: "book")
+                        PrimaryLabel(title: p == nil ? L("entrypage.read") : L("shelf.resume"), systemImage: "book")
                     }
                     .buttonStyle(.plain)
                 }
@@ -314,12 +314,12 @@ struct EntryView: View {
         } else if source.captured ?? false, let slug = entry.slug, let locale = entry.locale {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    GridLabel("Captured page · \(source.wordCount ?? 0) words", size: 9.5)
+                    GridLabel(L("entrypage.captured_words", source.wordCount ?? 0), size: 9.5)
                     Spacer(minLength: 0)
                     if let url = source.url.flatMap(URL.init(string:)) {
                         Button { openURL(url) } label: {
                             HStack(spacing: 3) {
-                                Text("Original").font(CarnetTheme.sans(13, weight: .medium))
+                                Text(L("entrypage.original")).font(CarnetTheme.sans(13, weight: .medium))
                                 Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold))
                             }
                             .foregroundStyle(CarnetTheme.ink)
@@ -328,13 +328,13 @@ struct EntryView: View {
                     }
                 }
                 HStack(spacing: 10) {
-                    Text("\(source.readingMinutes ?? 1) min")
+                    Text(L("notefmt.minutes", source.readingMinutes ?? 1))
                         .font(CarnetTheme.sans(14.5, weight: .medium))
                         .foregroundStyle(CarnetTheme.ink)
                     Spacer(minLength: 0)
                     if isArticlePage { ficheLink }
                     NavigationLink(value: entry.owner != nil ? ShelfRoute.readShared(entry) : ShelfRoute.read(slug: slug, locale: locale)) {
-                        PrimaryLabel(title: "Read", systemImage: "book")
+                        PrimaryLabel(title: L("entrypage.read"), systemImage: "book")
                     }
                     .buttonStyle(.plain)
                 }
@@ -346,12 +346,12 @@ struct EntryView: View {
         } else {
             // A bookmark: the source fails without drama.
             HStack(spacing: 12) {
-                Text("The site refused the capture. Only the link was kept.")
+                Text(L("entrypage.capture_refused"))
                     .font(CarnetTheme.sans(13))
                     .foregroundStyle(CarnetTheme.inkSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let url = source.url.flatMap(URL.init(string:)) {
-                    GridButton(title: "Open", systemImage: "arrow.up.right", small: true) { openURL(url) }
+                    GridButton(title: L("add.open"), systemImage: "arrow.up.right", small: true) { openURL(url) }
                 }
                 if isArticlePage { ficheLink }
             }
@@ -379,7 +379,7 @@ struct EntryView: View {
         NavigationLink(value: ShelfRoute.fiche(entry)) {
             HStack(spacing: 7) {
                 Image(systemName: "note.text").font(.system(size: 13))
-                Text(ficheCount > 0 ? "Fiche · \(ficheCount)" : "Fiche").font(CarnetTheme.sans(14, weight: .semibold))
+                Text(ficheCount > 0 ? L("entrypage.fiche_count", ficheCount) : L("entrypage.fiche")).font(CarnetTheme.sans(14, weight: .semibold))
             }
             .padding(.horizontal, 14)
             .frame(height: 40)
@@ -389,7 +389,7 @@ struct EntryView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(ficheCount > 0 ? "Fiche, \(ficheCount) items" : "Fiche")
+        .accessibilityLabel(ficheCount > 0 ? L("entrypage.fiche_a11y", ficheCount) : L("entrypage.fiche"))
     }
 
     /// Notes, highlights and the conversations held about it.
@@ -401,22 +401,22 @@ struct EntryView: View {
         let shape = RoundedRectangle(cornerRadius: CarnetTheme.cardCornerRadius, style: .continuous)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
-                GridLabel("Summary", size: 9.5)
+                GridLabel(L("entrypage.summary"), size: 9.5)
                 if summarizing {
                     ProgressView().controlSize(.mini).tint(CarnetTheme.inkMute)
-                    GridLabel("· Maurice is reading the article", size: 9.5)
+                    GridLabel(L("entrypage.summarizing"), size: 9.5)
                 }
                 Spacer(minLength: 0)
                 // A summary that came out wrong — cut short, off the point —
                 // is written again, both of them, from the article's text.
                 if summary != nil, !summarizing, !entry.isForeign, entry.source?.captured ?? false {
                     Button { Task { await summarize(force: true) } } label: {
-                        Label("Rewrite", systemImage: "arrow.clockwise")
+                        Label(L("entrypage.rewrite"), systemImage: "arrow.clockwise")
                             .font(CarnetTheme.sans(12, weight: .medium))
                             .foregroundStyle(CarnetTheme.inkSoft)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Rewrite the summary")
+                    .accessibilityLabel(L("entrypage.rewrite_a11y"))
                 }
             }
             if loading, summary == nil {
@@ -426,7 +426,7 @@ struct EntryView: View {
                     .opacity(summarizing ? 0.55 : 1)
                 if !summaryOpen, hasLong(summary), !summary.text.isEmpty {
                     Button { withAnimation(.easeOut(duration: 0.2)) { summaryOpen = true } } label: {
-                        Text("See more…")
+                        Text(L("entrypage.see_more"))
                             .font(CarnetTheme.sans(14, weight: .medium))
                             .foregroundStyle(CarnetTheme.ink)
                             .underline(true, color: CarnetTheme.ruleHard)
@@ -434,7 +434,7 @@ struct EntryView: View {
                     .buttonStyle(.plain)
                 } else if summaryOpen {
                     Button { withAnimation(.easeOut(duration: 0.2)) { summaryOpen = false } } label: {
-                        Text("See less")
+                        Text(L("entrypage.see_less"))
                             .font(CarnetTheme.sans(14, weight: .medium))
                             .foregroundStyle(CarnetTheme.inkSoft)
                     }
@@ -442,17 +442,17 @@ struct EntryView: View {
                 }
             } else if entry.source?.captured ?? false {
                 if !summarizing {
-                    Text("No summary yet.").font(CarnetTheme.sans(14)).foregroundStyle(CarnetTheme.inkSoft)
+                    Text(L("entrypage.no_summary")).font(CarnetTheme.sans(14)).foregroundStyle(CarnetTheme.inkSoft)
                 }
             } else {
-                Text("The site refused the capture, so there is nothing to summarise. The original is still a tap away.")
+                Text(L("entrypage.nothing_to_summarize"))
                     .font(CarnetTheme.sans(13.5)).foregroundStyle(CarnetTheme.inkSoft)
             }
             if let summaryError {
                 HStack(spacing: 10) {
                     Text(summaryError).font(CarnetTheme.sans(12.5)).foregroundStyle(CarnetTheme.inkSoft)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    GridButton(title: "Try again", small: true) { Task { await summarize() } }
+                    GridButton(title: L("entrypage.try_again"), small: true) { Task { await summarize() } }
                 }
             }
         }
@@ -487,7 +487,7 @@ struct EntryView: View {
             summary = try await GardenAPI.summaries(slug: slug, locale: locale, force: force)
         } catch {
             if error.isCancellation { return }
-            summaryError = "The summary could not be written. \(Self.message(error))"
+            summaryError = L("entrypage.summary_failed", Self.message(error))
         }
     }
 
@@ -524,7 +524,7 @@ struct EntryView: View {
         Button(action: turnOver) {
             HStack(alignment: .bottom, spacing: 8) {
                 VStack(alignment: .trailing, spacing: 3) {
-                    Text("Turn over").font(CarnetTheme.sans(13, weight: .semibold)).foregroundStyle(CarnetTheme.ink)
+                    Text(L("entrypage.turn_over")).font(CarnetTheme.sans(13, weight: .semibold)).foregroundStyle(CarnetTheme.ink)
                     backLabel
                 }
                 .padding(.bottom, 8)
@@ -533,18 +533,18 @@ struct EntryView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Turn over")
+        .accessibilityLabel(L("entrypage.turn_over"))
     }
 
     @ViewBuilder private var backLabel: some View {
         switch face {
         case .mine:
             if let s = entry.shared { StateMark(state: s.state.mark) }
-            else { GridLabel("Blank", size: 9.5) }
+            else { GridLabel(L("entrypage.blank"), size: 9.5) }
         case .shared:
             if entry.mine != nil {
-                GridLabel("\(entry.noteCount) \(entry.noteCount == 1 ? "note" : "notes")", size: 9.5)
-            } else { GridLabel("Blank", size: 9.5) }
+                GridLabel((entry.noteCount == 1 ? L("notefmt.notes.one") : L("notefmt.notes.other", entry.noteCount)), size: 9.5)
+            } else { GridLabel(L("entrypage.blank"), size: 9.5) }
         }
     }
 
@@ -570,7 +570,7 @@ struct EntryView: View {
         HStack(spacing: 5) {
             Image(systemName: entry.isShared ? "person.2.fill" : "lock.fill")
                 .font(.system(size: 8)).foregroundStyle(CarnetTheme.inkMute)
-            GridLabel(entry.noteCount > 0 ? "\(audience) · \(entry.noteCount) \(entry.noteCount == 1 ? "note" : "notes")"
+            GridLabel(entry.noteCount > 0 ? "\(audience) · \(entry.noteCount == 1 ? L("notefmt.notes.one") : L("notefmt.notes.other", entry.noteCount))"
                                           : audience, size: 9.5).lineLimit(1)
         }
         if loading {
@@ -589,9 +589,9 @@ struct EntryView: View {
             EntryConversationsSection(entry: entry, conversations: conversations)
         } else {
             VStack(spacing: 6) {
-                Text("Nothing here yet.").font(CarnetTheme.sans(14)).foregroundStyle(CarnetTheme.inkSoft)
-                Text(entry.source?.isReadable == true ? "Highlight while reading, and it lands here."
-                                                      : "Your notes on this will be kept here.")
+                Text(L("shelf.empty.nothing")).font(CarnetTheme.sans(14)).foregroundStyle(CarnetTheme.inkSoft)
+                Text(entry.source?.isReadable == true ? L("entrypage.mine_hint_reading")
+                                                      : L("entrypage.mine_hint"))
                     .font(CarnetTheme.sans(13)).foregroundStyle(CarnetTheme.inkMute)
                     .multilineTextAlignment(.center)
             }
@@ -606,10 +606,10 @@ struct EntryView: View {
         if let state = entry.shared?.state {
             HStack(spacing: 7) {
                 StateMark(state: state.mark)
-                if state == .draft { GridLabel("· not on your site", size: 9.5) }
+                if state == .draft { GridLabel(L("entrypage.not_on_site"), size: 9.5) }
             }
         } else {
-            GridLabel("To share", size: 9.5)
+            GridLabel(L("entrypage.to_share"), size: 9.5)
         }
         if loading {
             ProgressView().tint(CarnetTheme.inkMute).frame(maxWidth: .infinity).padding(.top, 40)
@@ -621,8 +621,8 @@ struct EntryView: View {
             MarkdownBlocks(text: SharedBody.withoutTitle(shared.body, title: shared.title), serif: true, links: shared.links)
         } else {
             VStack(spacing: 6) {
-                Text("Nothing written yet.").font(CarnetTheme.sans(14)).foregroundStyle(CarnetTheme.inkSoft)
-                Text("This side is for what you would say about it to someone else.")
+                Text(L("entrypage.nothing_written")).font(CarnetTheme.sans(14)).foregroundStyle(CarnetTheme.inkSoft)
+                Text(L("entrypage.shared_hint"))
                     .font(CarnetTheme.sans(13)).foregroundStyle(CarnetTheme.inkMute)
                     .multilineTextAlignment(.center)
             }
@@ -658,7 +658,7 @@ struct EntryView: View {
                         Image(systemName: "pencil").font(.system(size: 16)).gridControlChrome(size: 40)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Edit")
+                    .accessibilityLabel(L("entrypage.edit"))
                     Text(panelLine(shared))
                         .font(CarnetTheme.mono(11))
                         .foregroundStyle(CarnetTheme.inkSoft)
@@ -670,7 +670,7 @@ struct EntryView: View {
                         Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(CarnetTheme.inkSoft).padding(.trailing, 10)
                     } else if shared.state == .draft, hasSite {
-                        GridButton(title: "Publish", systemImage: "globe", primary: true, small: true) {
+                        GridButton(title: L("entry.publish"), systemImage: "globe", primary: true, small: true) {
                             confirmPublish = true
                         }
                     } else {
@@ -684,17 +684,17 @@ struct EntryView: View {
                             .accessibilityLabel(L("entry.menu.unpublish"))
                         }
                         if let url = shared.publicUrl.flatMap(URL.init(string:)) {
-                            GridButton(title: "Open", systemImage: "arrow.up.right", small: true) { openURL(url) }
+                            GridButton(title: L("add.open"), systemImage: "arrow.up.right", small: true) { openURL(url) }
                         }
                     }
                 } else {
-                    Text(entry.isLibraryOnly ? "Add a note first: it makes this an entry." : "Nothing written yet")
+                    Text(entry.isLibraryOnly ? L("entrypage.library_only") : L("entrypage.nothing_written_short"))
                         .font(CarnetTheme.sans(13.5))
                         .foregroundStyle(CarnetTheme.inkMute)
                         .padding(.leading, 8)
                     Spacer(minLength: 0)
                     if !entry.isLibraryOnly {
-                        GridButton(title: "Write", systemImage: "pencil", primary: true, small: true) { editing = true }
+                        GridButton(title: L("entrypage.write"), systemImage: "pencil", primary: true, small: true) { editing = true }
                     }
                 }
             }
@@ -708,21 +708,21 @@ struct EntryView: View {
         // the server has answered, and online once the site carries it.
         if deploy?.inProgress ?? false {
             switch lastPublish {
-            case true?: return "Published · going online…"
-            case false?: return "Unpublished · going offline…"
-            case nil: return "Updating your site…"
+            case true?: return L("entrypage.deploy.publishing")
+            case false?: return L("entrypage.deploy.unpublishing")
+            case nil: return L("entrypage.deploy.updating")
             }
         }
         if deploy?.failed ?? false {
             switch lastPublish {
-            case true?: return "Published, but not online"
-            case false?: return "Unpublished, but still online"
-            case nil: return "The site did not update"
+            case true?: return L("entrypage.deploy.failed_published")
+            case false?: return L("entrypage.deploy.failed_unpublished")
+            case nil: return L("entrypage.deploy.failed")
             }
         }
-        if landed { return lastPublish == false ? "Offline" : "Online" }
+        if landed { return L(lastPublish == false ? "entrypage.offline" : "entrypage.online") }
         if let u = shared.publicUrl { return u.replacingOccurrences(of: "https://", with: "") }
-        return shared.state == .published ? "Published" : "Draft"
+        return L(shared.state == .published ? "entrypage.published" : "entrypage.draft")
     }
 
     private func publish(_ on: Bool) {
@@ -761,7 +761,7 @@ struct EntryView: View {
                     apply(try await GardenAPI.setCover(entry, jpeg: jpeg))
                 }
                 apply(try await GardenAPI.refreshDetails(entry))
-                if entry.image == nil { writeError = "No picture could be found for this one." }
+                if entry.image == nil { writeError = L("entrypage.no_picture") }
             }
             catch { writeError = Self.message(error) }
             working = false
@@ -928,7 +928,7 @@ struct EntryView: View {
             error = nil
         } catch {
             if error.isCancellation { return }
-            self.error = "Couldn't load this entry.\n\(error.localizedDescription)"
+            self.error = L("entrypage.load_failed", error.localizedDescription)
         }
         loading = false
         // An article whose summaries are missing or of an older kind: written
@@ -1110,12 +1110,12 @@ struct SharedEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                GridButton(title: "Cancel", small: true) { dismiss() }
+                GridButton(title: L("common.cancel"), small: true) { dismiss() }
                 Spacer()
-                GridLabel("Draft · \(entryTitle)", size: 9.5).lineLimit(1)
+                GridLabel(L("entrypage.draft_of", entryTitle), size: 9.5).lineLimit(1)
                 Spacer()
                 DictationMic(text: $text, locale: locale)
-                GridButton(title: saving ? "Saving…" : "Save", primary: true, small: true) { Task { await save() } }
+                GridButton(title: saving ? L("note.edit.saving") : L("note.edit.save"), primary: true, small: true) { Task { await save() } }
                     .disabled(saving)
             }
             .padding(.horizontal, 16)
@@ -1128,7 +1128,7 @@ struct SharedEditor: View {
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                TextField("Title, if it has one", text: $title, axis: .vertical)
+                TextField(L("entrypage.title_placeholder"), text: $title, axis: .vertical)
                     .font(CarnetTheme.display(22))
                     .foregroundStyle(CarnetTheme.ink)
                 TextEditor(text: $text)
@@ -1219,16 +1219,16 @@ struct MineItemView: View {
         var parts: [String] = []
         switch item.kind {
         case "highlight":
-            parts.append(item.place?.chapterTitle ?? "highlight")
-            if item.place?.view == "summary" { parts.append("summary") }
+            parts.append(item.place?.chapterTitle ?? L("entrypage.item.highlight"))
+            if item.place?.view == "summary" { parts.append(L("entrypage.item.summary")) }
         case "quote":
-            parts.append(item.place?.page.map { "quote · p. \($0)" } ?? "quote")
+            parts.append(item.place?.page.map { L("entrypage.item.quote_page", $0) } ?? L("entrypage.item.quote"))
         case "resonance":
-            parts.append(item.from.map { "résonance → \($0.label)" } ?? "résonance")
+            parts.append(item.from.map { L("entrypage.item.resonance_from", $0.label) } ?? L("entrypage.item.resonance"))
         case "fragment":
-            parts.append("from Maurice")
+            parts.append(L("entrypage.item.from_maurice"))
         default:
-            parts.append("note")
+            parts.append(L("entrypage.item.note"))
         }
         if let date = item.date { parts.append(date) }
         return parts.joined(separator: " · ")
@@ -1258,7 +1258,7 @@ struct MineItemView: View {
                             .offset(x: 5, y: 5)
                     }
                 }
-                .accessibilityLabel("Maurice, asked by \((exchange.initiator ?? item.author)?.displayName ?? "someone")")
+                .accessibilityLabel(L("entrypage.maurice_asked_by", (exchange.initiator ?? item.author)?.displayName ?? L("entrypage.someone")))
         } else if item.kind == "fragment" {
             MauriceMark(size: 24).accessibilityLabel("Maurice")
         } else if let author = item.author {
@@ -1324,7 +1324,7 @@ struct MineItemView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 2)
-                    .accessibilityHint("Opens the conversation this note came from")
+                    .accessibilityHint(L("entrypage.conversation_hint"))
                 }
             }
         }
@@ -1697,7 +1697,7 @@ struct BookResumeView: View {
         var list = BookCache.cachedChapters(bookId: bookId) ?? []
         if let fetched = try? await CalibreAPI.chapters(bookId: bookId), !fetched.isEmpty { list = fetched }
         guard !list.isEmpty else {
-            error = "This book has no chapters to read yet.\nExtract it from its page first."
+            error = L("entrypage.no_chapters")
             return
         }
         // The reader restores from the local record, brought up to the
@@ -1740,7 +1740,7 @@ struct ArticleReadView: View {
         .task {
             guard article == nil else { return }
             do { article = try await GardenAPI.article(slug: slug, locale: locale).article }
-            catch { self.error = "Couldn't load this article.\n\(error.localizedDescription)" }
+            catch { self.error = L("entrypage.article_load_failed", error.localizedDescription) }
         }
     }
 }

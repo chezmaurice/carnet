@@ -88,9 +88,9 @@ struct ArticleReaderView: View {
         // Carnet's own thread.
         .mauriceHandoff(entry: entry, trigger: $asking)
         .overlay { if openingMaurice { ProgressView().tint(CarnetTheme.inkMute) } }
-        .alert("Maurice could not be opened",
+        .alert(L("reader.maurice_failed"),
                isPresented: Binding(get: { mauriceFailure != nil }, set: { if !$0 { mauriceFailure = nil } })) {
-            Button("OK", role: .cancel) {}
+            Button(L("common.ok"), role: .cancel) {}
         } message: {
             Text(mauriceFailure ?? "")
         }
@@ -198,7 +198,7 @@ struct ArticleReaderView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ReaderHeading(eyebrow: article.bylineShort.isEmpty ? "Article" : article.bylineShort,
+            ReaderHeading(eyebrow: article.bylineShort.isEmpty ? L("reader.article") : article.bylineShort,
                           title: article.title, meta: headerMeta, titleLines: 8, inset: 0)
             GridRule()
         }
@@ -207,7 +207,7 @@ struct ArticleReaderView: View {
 
     private var headerMeta: String {
         let n = viewHighlights.count
-        let marks = n == 0 ? "" : " · \(n) highlight\(n == 1 ? "" : "s")"
+        let marks = n == 0 ? "" : " · " + (n == 1 ? L("reader.highlights.one") : L("reader.highlights.other", n))
         return "\(article.readingMinutes) min\(marks)"
     }
 
@@ -227,7 +227,7 @@ struct ArticleReaderView: View {
         if view == .summary {
             text = article.readableSummary
             styles = []
-            if text.isEmpty { error = "No summary for this article yet." }
+            if text.isEmpty { error = L("reader.no_article_summary") }
         } else if let cached = ArticleCache.text(article) {
             text = cached
             styles = ArticleCache.styles(article)
@@ -239,7 +239,7 @@ struct ArticleReaderView: View {
                 ArticleCache.cacheText(article, text: full.text, styles: styles)
             } catch {
                 if error.isCancellation { return }
-                self.error = "Couldn't load this article.\n\(error.localizedDescription)"
+                self.error = L("reader.error.article", error.localizedDescription)
                 loading = false
                 return
             }
@@ -298,7 +298,7 @@ struct ArticleReaderView: View {
             } else if talk {
                 await MainActor.run {
                     openingMaurice = false
-                    mauriceFailure = "The highlight could not be saved."
+                    mauriceFailure = L("reader.highlight_not_saved")
                 }
             }
         }

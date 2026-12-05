@@ -269,7 +269,7 @@ enum GardenAPI {
     /// when missing or when the conversation went on since.
     static func conversationSummary(_ entry: ShelfEntry, conversation id: String, force: Bool = false) async throws -> EntryConversation.Summary {
         guard let url = entryURL(entry, "/conversations/\(id)/summary") else {
-            throw CarnetAPI.APIError.serverError("No entry.")
+            throw CarnetAPI.APIError.serverError(L("service.error.no_entry"))
         }
         let data = try await run(authed(url, method: "POST", json: ["force": force], timeout: 180))
         return try decode(ConversationSummaryResponse.self, from: data, context: "conversationSummary").summary
@@ -279,7 +279,7 @@ enum GardenAPI {
 
     /// POST …/participants — share the entry with a member of the household.
     static func share(_ entry: ShelfEntry, with memberId: String) async throws -> Written {
-        guard let url = entryURL(entry, "/participants") else { throw CarnetAPI.APIError.serverError("No entry to share.") }
+        guard let url = entryURL(entry, "/participants") else { throw CarnetAPI.APIError.serverError(L("service.error.no_entry_to_share")) }
         return try written(try await run(authed(url, method: "POST", json: ["member_id": memberId])), context: "share")
     }
 
@@ -287,7 +287,7 @@ enum GardenAPI {
     /// takes themselves off (nothing comes back then: the entry is no longer theirs to read).
     @discardableResult
     static func unshare(_ entry: ShelfEntry, memberId: String) async throws -> Written? {
-        guard let url = entryURL(entry, "/participants/\(memberId)") else { throw CarnetAPI.APIError.serverError("No entry.") }
+        guard let url = entryURL(entry, "/participants/\(memberId)") else { throw CarnetAPI.APIError.serverError(L("service.error.no_entry")) }
         let data = try await run(authed(url, method: "DELETE"))
         return try? written(data, context: "unshare")
     }
@@ -340,7 +340,7 @@ enum GardenAPI {
             body["book_id"] = bookId
             url = URL(string: "\(base)/entries/from-book")!
         } else {
-            throw CarnetAPI.APIError.serverError("This entry cannot be written on.")
+            throw CarnetAPI.APIError.serverError(L("service.error.cannot_write"))
         }
         return try written(try await run(authed(url, method: "POST", json: body, timeout: 30)), context: "note")
     }
@@ -402,7 +402,7 @@ enum GardenAPI {
 
     /// The shared side: the body of the card, a draft until published.
     static func writeShared(_ entry: ShelfEntry, body: String, title: String?) async throws -> Written {
-        guard let url = entryURL(entry, "/shared") else { throw CarnetAPI.APIError.serverError("No entry to write on.") }
+        guard let url = entryURL(entry, "/shared") else { throw CarnetAPI.APIError.serverError(L("service.error.no_entry_to_write")) }
         var json: [String: Any] = ["body": body]
         if let title, !title.isEmpty { json["title"] = title }
         return try written(try await run(authed(url, method: "PUT", json: json, timeout: 30)), context: "shared")
@@ -411,28 +411,28 @@ enum GardenAPI {
     /// POST …/details — complete the card from what the fiche knows of its
     /// subject: the fields of its kind it lacks, and its cover.
     static func refreshDetails(_ entry: ShelfEntry) async throws -> Written {
-        guard let url = entryURL(entry, "/details") else { throw CarnetAPI.APIError.serverError("No entry to complete.") }
+        guard let url = entryURL(entry, "/details") else { throw CarnetAPI.APIError.serverError(L("service.error.no_entry_to_complete")) }
         return try written(try await run(authed(url, method: "POST", timeout: 45)), context: "details")
     }
 
     /// PUT …/book — the library's book this entry is about, named by the
     /// member; answers the entry with that book as its source.
     static func linkBook(_ entry: ShelfEntry, bookId: Int) async throws -> Written {
-        guard let url = entryURL(entry, "/book") else { throw CarnetAPI.APIError.serverError("No entry to tie to a book.") }
+        guard let url = entryURL(entry, "/book") else { throw CarnetAPI.APIError.serverError(L("service.error.no_entry_for_book")) }
         return try written(try await run(authed(url, method: "PUT", json: ["book_id": bookId])), context: "book")
     }
 
     /// The entry's cover, read on this device (`LinkCover`) and handed over.
     static func setCover(_ entry: ShelfEntry, jpeg: Data) async throws -> Written {
         guard let collection = entry.collection, let locale = entry.locale, let slug = entry.slug else {
-            throw CarnetAPI.APIError.serverError("No entry to give a cover to.")
+            throw CarnetAPI.APIError.serverError(L("service.error.no_entry_for_cover"))
         }
         return try written(try await CarnetAPI.setCover(collection: collection, locale: locale, slug: slug, jpeg: jpeg), context: "cover")
     }
 
     /// Publish or unpublish: the card's flag, then a deploy of the site.
     static func setPublished(_ entry: ShelfEntry, _ on: Bool) async throws -> Written {
-        guard let url = entryURL(entry, "/shared/publish") else { throw CarnetAPI.APIError.serverError("No entry to publish.") }
+        guard let url = entryURL(entry, "/shared/publish") else { throw CarnetAPI.APIError.serverError(L("service.error.no_entry_to_publish")) }
         return try written(try await run(authed(url, method: on ? "POST" : "DELETE", timeout: 30)), context: "publish")
     }
 
@@ -440,7 +440,7 @@ enum GardenAPI {
     /// garden, in every locale of the subject. A book of the library with no
     /// entry has nothing to delete.
     static func deleteEntry(_ entry: ShelfEntry) async throws {
-        guard let url = entryURL(entry, "") else { throw CarnetAPI.APIError.serverError("Nothing to delete.") }
+        guard let url = entryURL(entry, "") else { throw CarnetAPI.APIError.serverError(L("service.error.nothing_to_delete")) }
         _ = try await run(authed(url, method: "DELETE", timeout: 30))
     }
 

@@ -79,8 +79,8 @@ struct ArticleDetailView: View {
                     .padding(.top, 4)
                 if let words = current.wordCount, words > 0 {
                     HStack(spacing: 20) {
-                        stat("Words", "\(words)")
-                        stat("Est.", "\(current.readingMinutes) min")
+                        stat(L("articlepage.words"), "\(words)")
+                        stat(L("articlepage.estimate"), "\(current.readingMinutes) min")
                     }
                     .padding(.top, 14)
                 }
@@ -106,10 +106,10 @@ struct ArticleDetailView: View {
             if current.isBookmarkOnly && !cachedOnDevice {
                 HStack(spacing: 8) {
                     Image(systemName: "bookmark").font(.system(size: 13))
-                    GridLabel("Text not captured — bookmark only", size: 10)
+                    GridLabel(L("articlepage.not_captured"), size: 10)
                 }
                 .foregroundStyle(CarnetTheme.inkSoft)
-                Text("The page couldn't be read when it was saved. Open it in the browser, then save it again from there to fill it in.")
+                Text(L("articlepage.not_captured_hint"))
                     .font(CarnetTheme.sans(13))
                     .foregroundStyle(CarnetTheme.inkSoft)
                 if let err = current.captureError, !err.isEmpty {
@@ -121,7 +121,7 @@ struct ArticleDetailView: View {
                 HStack(spacing: 8) {
                     Image(systemName: cachedOnDevice ? "arrow.down.circle.fill" : "doc.text")
                         .font(.system(size: 13))
-                    GridLabel(cachedOnDevice ? "Full text available · offline" : "Full text available",
+                    GridLabel(cachedOnDevice ? L("articlepage.full_text_offline") : L("articlepage.full_text"),
                               size: 10)
                 }
                 .foregroundStyle(CarnetTheme.inkSoft)
@@ -141,7 +141,7 @@ struct ArticleDetailView: View {
         Button { reading = true } label: {
             HStack(spacing: 7) {
                 Image(systemName: "book").font(.system(size: 15))
-                Text("Read").font(CarnetTheme.sans(14, weight: .semibold))
+                Text(L("articlepage.read")).font(CarnetTheme.sans(14, weight: .semibold))
             }
             .frame(maxWidth: .infinity).padding(.vertical, 13)
             .foregroundStyle(CarnetTheme.accentInk).background(CarnetTheme.accent)
@@ -155,28 +155,28 @@ struct ArticleDetailView: View {
 
     @ViewBuilder private var summaryCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            GridLabel("Summary")
+            GridLabel(L("reading.summary"))
             if let summary = current.summary, !summary.isEmpty {
                 Text(summary)
                     .font(CarnetTheme.sans(14))
                     .foregroundStyle(CarnetTheme.ink)
                     .lineLimit(6)
             } else if current.isBookmarkOnly {
-                Text("Nothing to summarize until the text is captured.")
+                Text(L("articlepage.summary_needs_text"))
                     .font(CarnetTheme.sans(13))
                     .foregroundStyle(CarnetTheme.inkMute)
             } else {
-                Text("No summary yet.")
+                Text(L("articlepage.no_summary"))
                     .font(CarnetTheme.sans(13))
                     .foregroundStyle(CarnetTheme.inkMute)
             }
             if summarizing {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small).tint(CarnetTheme.inkMute)
-                    GridLabel("Summarizing…", size: 9.5, color: CarnetTheme.inkSoft)
+                    GridLabel(L("reading.summarizing"), size: 9.5, color: CarnetTheme.inkSoft)
                 }
             } else if !current.isBookmarkOnly {
-                GridButton(title: current.hasSummary ? "Regenerate" : "Summarize",
+                GridButton(title: current.hasSummary ? L("articlepage.regenerate") : L("articlepage.summarize"),
                            systemImage: "sparkles", small: true) {
                     Task { await summarize(force: current.hasSummary) }
                 }
@@ -202,7 +202,7 @@ struct ArticleDetailView: View {
         Button { showHighlights = true } label: {
             HStack(spacing: 10) {
                 Image(systemName: "highlighter").font(.system(size: 14))
-                Text("Highlights").font(CarnetTheme.sans(14, weight: .medium))
+                Text(L("reading.highlights")).font(CarnetTheme.sans(14, weight: .medium))
                 Spacer()
                 if has {
                     Text("\(highlightCount)").font(CarnetTheme.mono(12)).foregroundStyle(CarnetTheme.inkSoft)
@@ -226,7 +226,7 @@ struct ArticleDetailView: View {
         Button { showResonance = true } label: {
             HStack(spacing: 10) {
                 Image(systemName: "leaf").font(.system(size: 14))
-                Text("Resonance").font(CarnetTheme.sans(14, weight: .medium))
+                Text(L("reading.resonance")).font(CarnetTheme.sans(14, weight: .medium))
                 Spacer()
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(CarnetTheme.inkMute)
@@ -256,9 +256,9 @@ struct ArticleDetailView: View {
     private var commentCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                GridLabel(current.isOpened ? "Fiche" : "Not a fiche yet")
+                GridLabel(current.isOpened ? L("reading.fiche") : L("articlepage.not_fiche"))
                 Spacer(minLength: 0)
-                GridButton(title: current.isOpened ? "Add a note" : "Open the fiche",
+                GridButton(title: current.isOpened ? L("note.panel.add") : L("articlepage.open_fiche"),
                            systemImage: "pencil.line", small: true) { showNote = true }
             }
             if !body_.isEmpty {
@@ -266,7 +266,7 @@ struct ArticleDetailView: View {
                     .font(CarnetTheme.sans(14))
                     .foregroundStyle(CarnetTheme.ink)
             } else if !current.isOpened {
-                Text("Saved without a word. Write one and it becomes a fiche in your notes — until then it only lives here, on the shelf.")
+                Text(L("articlepage.no_word_hint"))
                     .font(CarnetTheme.sans(13))
                     .foregroundStyle(CarnetTheme.inkMute)
             }
@@ -291,12 +291,12 @@ struct ArticleDetailView: View {
     @ViewBuilder private var linksCard: some View {
         VStack(spacing: 0) {
             if let urlString = current.url, let url = URL(string: urlString) {
-                linkRow("Open in browser", system: "safari") { openURL(url) }
+                linkRow(L("articlepage.open_in_browser"), system: "safari") { openURL(url) }
                 GridRule()
             }
             // A guest has no garden: the fiche has no page (`CarnetSession.isGuest`).
             if let path = current.ficheWebPath, !session.isGuest {
-                linkRow("Open in the browser", system: "leaf") {
+                linkRow(L("entry.menu.browser"), system: "leaf") {
                     Task { if let url = await GardenLinks.webURL(path) { openURL(url) } }
                 }
             }
@@ -345,7 +345,7 @@ struct ArticleDetailView: View {
                 current = detail.article
             }
         } catch {
-            summaryError = "Couldn't summarize.\n\(error.localizedDescription)"
+            summaryError = L("articlepage.error.summarize", error.localizedDescription)
         }
         summarizing = false
     }
@@ -368,7 +368,7 @@ struct ArticleNoteSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            GridLabel(article.isOpened ? "Note" : "Open the fiche")
+            GridLabel(article.isOpened ? L("share.note") : L("articlepage.open_fiche"))
             Text(article.title)
                 .font(CarnetTheme.sans(14, weight: .semibold))
                 .foregroundStyle(CarnetTheme.ink)
@@ -385,8 +385,8 @@ struct ArticleNoteSheet: View {
 
             HStack {
                 Spacer()
-                GridButton(title: "Cancel", small: true) { dismiss() }
-                GridButton(title: sending ? "Saving…" : "Save", primary: true, small: true) {
+                GridButton(title: L("common.cancel"), small: true) { dismiss() }
+                GridButton(title: sending ? L("note.edit.saving") : L("note.edit.save"), primary: true, small: true) {
                     Task { await send() }
                 }
                 .disabled(sending || trimmed.isEmpty)
@@ -405,7 +405,7 @@ struct ArticleNoteSheet: View {
             onDone(detail)
             dismiss()
         } catch {
-            self.error = "Couldn't save the note.\n\(error.localizedDescription)"
+            self.error = L("articlepage.error.save_note", error.localizedDescription)
         }
         sending = false
     }
@@ -425,7 +425,7 @@ struct ArticleHighlightsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GridTitle(title: "Highlights", kicker: loading ? nil : "\(highlights.count)")
+            GridTitle(title: L("reading.highlights"), kicker: loading ? nil : "\(highlights.count)")
             GridRule()
             content
         }
@@ -445,7 +445,7 @@ struct ArticleHighlightsView: View {
         } else if let error {
             GridMessage(text: error)
         } else if highlights.isEmpty {
-            GridMessage(text: "No highlights yet.\nSelect text while reading to highlight it.",
+            GridMessage(text: L("reading.no_highlights"),
                         systemImage: "highlighter")
         } else {
             ScrollView {
@@ -467,8 +467,8 @@ struct ArticleHighlightsView: View {
                                         .foregroundStyle(CarnetTheme.inkSoft)
                                         .padding(.leading, 11)
                                 }
-                                GridLabel(h.readerView == "summary" ? "In the summary · tap to jump back"
-                                                                    : "Tap to jump back", size: 9)
+                                GridLabel(h.readerView == "summary" ? L("articlepage.jump_back_summary")
+                                                                    : L("articlepage.jump_back"), size: 9)
                                     .padding(.leading, 11)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -490,7 +490,7 @@ struct ArticleHighlightsView: View {
         do {
             highlights = try await GardenAPI.highlights(slug: article.slug, locale: article.locale)
         } catch {
-            self.error = "Couldn't load highlights.\n\(error.localizedDescription)"
+            self.error = L("reading.error.highlights", error.localizedDescription)
         }
         loading = false
     }

@@ -116,7 +116,7 @@ enum MauriceAPI {
                         case "thinking", "tool_call":
                             continuation.yield(.working)
                         case "error":
-                            continuation.yield(.failed((obj["error"] as? String) ?? (obj["message"] as? String) ?? "Maurice could not answer."))
+                            continuation.yield(.failed((obj["error"] as? String) ?? (obj["message"] as? String) ?? L("service.error.maurice_no_answer")))
                         default:
                             break
                         }
@@ -272,7 +272,7 @@ struct Suggestion: Decodable, Identifiable, Hashable {
         switch kind {
         case "movies", "series", "books", "music", "podcasts", "games", "people", "articles", "posts":
             return L("suggest.kind.\(kind)")
-        default: return "Entry"
+        default: return L("service.entry_kind")
         }
     }
 }

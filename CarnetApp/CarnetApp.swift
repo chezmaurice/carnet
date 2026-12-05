@@ -74,6 +74,7 @@ struct CarnetApp: App {
         notifications.onDeviceToken = { token in
             Task { await notifications.upload(token, session: session) }
         }
+        notifications.onEntryPush = { router.shelfStale += 1 }
         notifications.onOpen = { tap, tag in
             if let tag, tag != session.currentHouseholdId, session.households.contains(where: { $0.id == tag }) {
                 session.switchHousehold(tag)

@@ -29,7 +29,7 @@ struct Book: Codable, Identifiable, Hashable {
     /// and the search endpoint don't carry it.
     let added: String?
 
-    var author: String { authors.isEmpty ? "Unknown" : authors.joined(separator: ", ") }
+    var author: String { authors.isEmpty ? L("model.unknown_author") : authors.joined(separator: ", ") }
     /// First letter for the placeholder cover.
     var coverLetter: String { String(title.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased() }
 

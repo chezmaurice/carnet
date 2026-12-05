@@ -138,8 +138,8 @@ struct BookDetailView: View {
                             .foregroundStyle(CarnetTheme.inkMute)
                             .padding(.top, 4)
                         HStack(spacing: 20) {
-                            stat("Chapters", "\(chapters.count)")
-                            stat("Summarized", "\(summarizedCount)")
+                            stat(L("book.chapters"), "\(chapters.count)")
+                            stat(L("reading.summarized"), "\(summarizedCount)")
                         }
                         .padding(.top, 14)
                     }
@@ -173,7 +173,7 @@ struct BookDetailView: View {
                     }
 
                     // Full chapter list
-                    GridLabel("Chapters")
+                    GridLabel(L("book.chapters"))
                         .padding(.horizontal, CarnetTheme.pageHorizontalPadding)
                         .padding(.bottom, 8)
 
@@ -246,7 +246,7 @@ struct BookDetailView: View {
                 toolGlyph("book", on: true)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(resumeChapter != nil ? "Resume" : "Start reading")
+            .accessibilityLabel(resumeChapter != nil ? L("book.resume") : L("book.start_reading"))
 
             Spacer(minLength: 8)
 
@@ -255,13 +255,13 @@ struct BookDetailView: View {
             }
             .buttonStyle(.plain)
             .disabled(highlightCount == 0)
-            .accessibilityLabel("Highlights")
+            .accessibilityLabel(L("reading.highlights"))
 
             Spacer(minLength: 8)
 
             Button { showResonance = true } label: { toolGlyph("leaf") }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Resonance")
+                .accessibilityLabel(L("reading.resonance"))
                 // On the button, not the outer view: presentation modifiers
                 // stacked on one view fight for the slot and the sheet never shows.
                 .sheet(isPresented: $showResonance) {
@@ -276,7 +276,7 @@ struct BookDetailView: View {
                 toolGlyph(trackingPaused ? "pause.circle" : "bookmark", on: trackingPaused)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Reading")
+            .accessibilityLabel(L("book.reading"))
             .sheet(isPresented: $showReading) {
                 readingDrawer
                     .presentationDetents([.medium])
@@ -287,7 +287,7 @@ struct BookDetailView: View {
 
             Button { showMore = true } label: { toolGlyph("ellipsis") }
                 .buttonStyle(.plain)
-                .accessibilityLabel("This book")
+                .accessibilityLabel(L("book.this_book"))
                 .sheet(isPresented: $showMore) {
                     bookDrawer
                         .presentationDetents([.medium])
@@ -298,8 +298,8 @@ struct BookDetailView: View {
 
     /// What is running, if anything — shown on the page, not in a drawer.
     private var statusLine: String? {
-        if case .downloading(let d, let t) = offline { return "Downloading \(d)/\(t)…" }
-        if summarizing { return "Summarizing \(summarizedCount)/\(chapters.count)…" }
+        if case .downloading(let d, let t) = offline { return L("book.downloading_progress", d, t) }
+        if summarizing { return L("book.summarizing_progress", summarizedCount, chapters.count) }
         return nil
     }
 
@@ -307,8 +307,8 @@ struct BookDetailView: View {
 
     private var readingDrawer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GridLabel("Reading")
-            Text(currentIndex.map { "Chapter \($0 + 1) of \(chapters.count)" } ?? "Not started")
+            GridLabel(L("book.reading"))
+            Text(currentIndex.map { L("book.chapter_of", $0 + 1, chapters.count) } ?? L("book.not_started"))
                 .font(CarnetTheme.sans(16, weight: .semibold))
                 .foregroundStyle(CarnetTheme.ink)
                 .padding(.top, 7)
@@ -321,9 +321,9 @@ struct BookDetailView: View {
 
             Toggle(isOn: Binding(get: { trackingPaused }, set: { setTrackingPaused($0) })) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Pause tracking").font(CarnetTheme.sans(14, weight: .medium))
+                    Text(L("book.pause_tracking")).font(CarnetTheme.sans(14, weight: .medium))
                         .foregroundStyle(CarnetTheme.ink)
-                    Text("Look up an index or a chapter further on without it counting as read.")
+                    Text(L("book.pause_tracking_hint"))
                         .font(CarnetTheme.sans(12)).foregroundStyle(CarnetTheme.inkMute)
                 }
             }
@@ -334,7 +334,7 @@ struct BookDetailView: View {
             Button(role: .destructive) { confirmReset = true } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.counterclockwise").font(.system(size: 13))
-                    Text("Reset progress").font(CarnetTheme.sans(14, weight: .medium))
+                    Text(L("book.reset_progress")).font(CarnetTheme.sans(14, weight: .medium))
                     Spacer()
                 }
                 .foregroundStyle(CarnetTheme.accent)
@@ -345,10 +345,10 @@ struct BookDetailView: View {
             .buttonStyle(.plain)
             .disabled(currentIndex == nil && !trackingPaused)
             // Losing your place in a long book is not something an undo gives back.
-            .confirmationDialog("Forget where you are in this book?",
+            .confirmationDialog(L("book.reset_confirm"),
                                 isPresented: $confirmReset, titleVisibility: .visible) {
-                Button("Reset progress", role: .destructive) { resetProgress() }
-                Button("Cancel", role: .cancel) {}
+                Button(L("book.reset_progress"), role: .destructive) { resetProgress() }
+                Button(L("common.cancel"), role: .cancel) {}
             }
         }
         .padding(20)
@@ -376,7 +376,7 @@ struct BookDetailView: View {
 
     private var bookDrawer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GridLabel("This book")
+            GridLabel(L("book.this_book"))
             offlineRow.padding(.top, 12)
             if missingCount > 0 { summarizeBar.padding(.top, 16) }
             if companionKnown { companionRow.padding(.top, 16) }
@@ -416,18 +416,18 @@ struct BookDetailView: View {
 
     @ViewBuilder private var extractPrompt: some View {
         VStack(alignment: .leading, spacing: 12) {
-            GridLabel("Not split into chapters yet")
-            Text("This book hasn't been chopped into chapters. Extract them to read and, optionally, summarize.")
+            GridLabel(L("book.not_split"))
+            Text(L("book.not_split_hint"))
                 .font(CarnetTheme.sans(13.5))
                 .foregroundStyle(CarnetTheme.inkSoft)
             if extracting {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small).tint(CarnetTheme.inkMute)
-                    GridLabel("Extracting chapters…", size: 9.5, color: CarnetTheme.inkSoft)
+                    GridLabel(L("book.extracting"), size: 9.5, color: CarnetTheme.inkSoft)
                 }
                 .padding(.top, 2)
             } else {
-                GridButton(title: "Extract chapters", systemImage: "scissors", primary: true) {
+                GridButton(title: L("book.extract"), systemImage: "scissors", primary: true) {
                     extractTask = Task { await startExtract() }
                 }
                 .padding(.top, 2)
@@ -452,7 +452,7 @@ struct BookDetailView: View {
         do {
             try await CalibreAPI.extract(bookId: book.id)
         } catch {
-            extractError = "Couldn't start extraction.\n\(error.localizedDescription)"
+            extractError = L("book.error.extract_start", error.localizedDescription)
             extracting = false
             return
         }
@@ -472,7 +472,7 @@ struct BookDetailView: View {
                job.state == .error {
                 await MainActor.run {
                     extracting = false
-                    extractError = "Extraction failed.\n\(job.error ?? "Unknown server error.")"
+                    extractError = L("book.error.extract_failed", job.error ?? L("book.error.unknown_server"))
                 }
                 return
             }
@@ -480,7 +480,7 @@ struct BookDetailView: View {
             if attempts >= 40 {   // ~2 minutes
                 await MainActor.run {
                     extracting = false
-                    extractError = "Extraction didn't finish. Check the server, then try again."
+                    extractError = L("book.error.extract_unfinished")
                 }
                 return
             }
@@ -493,7 +493,7 @@ struct BookDetailView: View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.down.circle").font(.system(size: 15)).foregroundStyle(CarnetTheme.inkSoft)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Available offline").font(CarnetTheme.sans(14, weight: .medium)).foregroundStyle(CarnetTheme.ink)
+                Text(L("book.available_offline")).font(CarnetTheme.sans(14, weight: .medium)).foregroundStyle(CarnetTheme.ink)
                 Text(offlineSubtitle).font(CarnetTheme.mono(9.5)).foregroundStyle(CarnetTheme.inkMute)
             }
             Spacer()
@@ -521,9 +521,9 @@ struct BookDetailView: View {
 
     private var offlineSubtitle: String {
         switch offline {
-        case .none: return "Not downloaded"
-        case .downloading: return "Downloading…"
-        case .downloaded(let bytes): return "\(chapters.count) chapters · \(BookCache.formatSize(bytes))"
+        case .none: return L("book.not_downloaded")
+        case .downloading: return L("book.downloading")
+        case .downloaded(let bytes): return L("book.downloaded", chapters.count, BookCache.formatSize(bytes))
         }
     }
 
@@ -542,7 +542,7 @@ struct BookDetailView: View {
                 if error.isCancellation { return }   // user toggled off / left
                 BookCache.remove(bookId: bookId)      // clean up a partial download
                 offline = .none
-                downloadError = "Download didn't finish — tap to retry.\n\(error.localizedDescription)"
+                downloadError = L("book.error.download", error.localizedDescription)
             }
         }
     }
@@ -559,7 +559,7 @@ struct BookDetailView: View {
     private var summarizeBar: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 7) {
-                Text("\(missingCount) chapter\(missingCount == 1 ? "" : "s") need a summary")
+                Text(missingCount == 1 ? L("book.missing_summaries.one") : L("book.missing_summaries.other", missingCount))
                     .font(CarnetTheme.sans(13.5, weight: .semibold))
                     .foregroundStyle(CarnetTheme.ink)
                 HStack(spacing: 9) {
@@ -571,7 +571,7 @@ struct BookDetailView: View {
             if summarizing {
                 ProgressView().controlSize(.small).tint(CarnetTheme.inkMute)
             } else {
-                GridButton(title: "All", systemImage: "sparkle", primary: true, small: true) {
+                GridButton(title: L("book.summarize_all"), systemImage: "sparkle", primary: true, small: true) {
                     Task { await startSummarize() }
                 }
             }
@@ -593,7 +593,7 @@ struct BookDetailView: View {
         HStack(spacing: 10) {
             Image(systemName: "book.pages").font(.system(size: 15)).foregroundStyle(CarnetTheme.inkSoft)
             VStack(alignment: .leading, spacing: 2) {
-                Text(companion == nil ? "Read with Maurice" : "Followed by Maurice")
+                Text(companion == nil ? L("book.read_with_maurice") : L("book.followed_by_maurice"))
                     .font(CarnetTheme.sans(14, weight: .medium)).foregroundStyle(CarnetTheme.ink)
                 Text(companionSubtitle).font(CarnetTheme.mono(9.5)).foregroundStyle(CarnetTheme.inkMute)
                     .lineLimit(2)
@@ -602,7 +602,7 @@ struct BookDetailView: View {
             if followingBusy {
                 ProgressView().controlSize(.small).tint(CarnetTheme.inkMute)
             } else if companion == nil {
-                GridButton(title: "Follow", systemImage: "plus", small: true) { Task { await follow() } }
+                GridButton(title: L("book.follow"), systemImage: "plus", small: true) { Task { await follow() } }
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 11)
@@ -614,11 +614,11 @@ struct BookDetailView: View {
     private var companionSubtitle: String {
         if let followError { return followError }
         guard let c = companion else {
-            return "A companion follows your reading and talks about the book, in the Maurice app — no spoilers."
+            return L("book.companion_hint")
         }
         return c.conversation_id == nil
-            ? "\(c.name) · conversation not started yet"
-            : "\(c.name) · conversation in the Maurice app"
+            ? L("book.companion_not_started", c.name)
+            : L("book.companion_in_app", c.name)
     }
 
     private func loadCompanion() async {
@@ -634,7 +634,7 @@ struct BookDetailView: View {
             try await DomainsAPI.createCompanion(name: book.title, bookId: book.id)
             await loadCompanion()
         } catch {
-            followError = "Couldn't follow: \(error.localizedDescription)"
+            followError = L("book.error.follow", error.localizedDescription)
         }
     }
 
@@ -670,7 +670,7 @@ struct BookDetailView: View {
         }
         // Known offline with nothing cached — don't hang on the network for 15s.
         if libraryOffline && (cached?.isEmpty ?? true) {
-            error = "This book isn't available offline.\nConnect to the internet to read it, or download it first."
+            error = L("book.unavailable_offline")
             loading = false
             return
         }
@@ -703,7 +703,7 @@ struct BookDetailView: View {
                 refreshCachedSlugs()
                 self.error = nil
             } else {
-                self.error = "This book isn't available offline.\nConnect to the internet to read it, or download it first."
+                self.error = L("book.unavailable_offline")
             }
         }
         loading = false
@@ -729,7 +729,7 @@ struct BookDetailView: View {
                 if let job = st?.job, job.state == .error, !done {
                     await MainActor.run {
                         summarizing = false
-                        error = "Summarization failed.\n\(job.error ?? "Unknown server error.")"
+                        error = L("book.error.summarize", job.error ?? L("book.error.unknown_server"))
                     }
                     return
                 }
@@ -779,7 +779,7 @@ struct ChapterRow: View {
                 Image(systemName: "checkmark").font(.system(size: 12)).foregroundStyle(CarnetTheme.inkMute)
             }
             if isCurrent {
-                GridLabel("Now", size: 9, color: CarnetTheme.ink)
+                GridLabel(L("book.now"), size: 9, color: CarnetTheme.ink)
             }
         }
         .padding(.horizontal, CarnetTheme.pageHorizontalPadding)

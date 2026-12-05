@@ -365,7 +365,7 @@ struct HighlightableText: UIViewRepresentable {
                       suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard range.length > 0 else { return nil }
             let quote = (textView.text as NSString).substring(with: range)
-            let highlight = UIAction(title: "Highlight",
+            let highlight = UIAction(title: L("reader.highlight"),
                                      image: UIImage(systemName: "highlighter")) { [weak self, weak textView] _ in
                 self?.parent.onCreate(range, quote)
                 textView?.selectedTextRange = nil
@@ -471,7 +471,7 @@ struct HighlightEditorSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            GridLabel("Highlight")
+            GridLabel(L("reader.highlight"))
 
             // Quoted passage
             Text(quote)
@@ -496,7 +496,7 @@ struct HighlightEditorSheet: View {
                 Spacer()
             }
 
-            GridLabel("Note · optional", size: 9)
+            GridLabel(L("reader.note_optional"), size: 9)
             TextEditor(text: $note)
                 .font(CarnetTheme.sans(15))
                 .frame(minHeight: 80)
@@ -518,7 +518,7 @@ struct HighlightEditorSheet: View {
                                     .foregroundStyle(CarnetTheme.inkMute)
                             }.buttonStyle(.plain)
                         } else {
-                            Text("Link to…").font(CarnetTheme.sans(13.5, weight: .medium))
+                            Text(L("reader.link_to")).font(CarnetTheme.sans(13.5, weight: .medium))
                                 .foregroundStyle(CarnetTheme.inkSoft)
                             Spacer()
                             Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
@@ -544,7 +544,7 @@ struct HighlightEditorSheet: View {
                 } label: {
                     HStack(spacing: 9) {
                         MauriceMark(size: 22)
-                        Text("Talk it over with Maurice").font(CarnetTheme.sans(13.5, weight: .medium))
+                        Text(L("reader.talk_over")).font(CarnetTheme.sans(13.5, weight: .medium))
                         Spacer()
                         Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(CarnetTheme.inkMute)
@@ -560,11 +560,11 @@ struct HighlightEditorSheet: View {
 
             HStack {
                 if isEditing, let onDelete {
-                    GridButton(title: "Delete", small: true) { onDelete(); dismiss() }
+                    GridButton(title: L("entry.delete"), small: true) { onDelete(); dismiss() }
                 }
                 Spacer()
-                GridButton(title: "Cancel", small: true) { dismiss() }
-                GridButton(title: "Save", primary: true, small: true) {
+                GridButton(title: L("common.cancel"), small: true) { dismiss() }
+                GridButton(title: L("note.edit.save"), primary: true, small: true) {
                     let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
                     onSave(color, trimmed)
                     sendResonanceIfLinked(note: trimmed)
@@ -594,7 +594,7 @@ struct HighlightEditorSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 MauriceMark(size: 18)
-                GridLabel("Talked over with Maurice", size: 9)
+                GridLabel(L("reader.talked_over"), size: 9)
                 Spacer(minLength: 0)
                 if MauriceApp.installed {
                     Button { MauriceApp.open(conversation: c.id) } label: {
@@ -604,7 +604,7 @@ struct HighlightEditorSheet: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Open in Maurice")
+                    .accessibilityLabel(L("reader.open_in_maurice"))
                 }
             }
             if let summary = c.summary {
@@ -614,7 +614,7 @@ struct HighlightEditorSheet: View {
                 }
                 .frame(maxHeight: 240)
             } else {
-                Text("Maurice writes what came of it once the conversation has settled.")
+                Text(L("reader.maurice_writes"))
                     .font(CarnetTheme.sans(12.5)).foregroundStyle(CarnetTheme.inkMute)
             }
         }

@@ -9,11 +9,11 @@ enum ReadingShelf: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .books: return "Books"
-        case .articles: return "Articles"
+        case .books: return L("library.shelf.books")
+        case .articles: return L("library.shelf.articles")
         // What Maurice keeps on the member — briefs are read and corrected
         // here, which makes them a shelf of the reading section.
-        case .domains: return "Domains"
+        case .domains: return L("library.shelf.domains")
         }
     }
 }
@@ -32,14 +32,14 @@ struct ShelfIdentity: View {
                     .frame(width: 34, height: 34)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Member and household")
+            .accessibilityLabel(L("grid.member_household"))
         }
         if let menu {
             Button(action: menu) {
                 GridIconGlyph(systemName: "line.3.horizontal", size: 34)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Menu")
+            .accessibilityLabel(L("library.menu"))
         }
     }
 }
@@ -79,10 +79,10 @@ enum LibrarySort: String, GridSortChoice {
     static var defaultChoice: LibrarySort { .reading }
     var label: String {
         switch self {
-        case .reading: return "Last opened"
-        case .added: return "Recently added"
-        case .title: return "Title"
-        case .author: return "Author"
+        case .reading: return L("library.sort.last_opened")
+        case .added: return L("library.sort.recently_added")
+        case .title: return L("library.sort.title")
+        case .author: return L("library.sort.author")
         }
     }
 }
@@ -137,7 +137,7 @@ struct LibraryView: View {
     private var activeFilterSummary: String {
         var parts: [String] = []
         if filter != .all { parts.append(filter.label) }
-        if downloadedOnly { parts.append("Downloaded") }
+        if downloadedOnly { parts.append(L("library.downloaded")) }
         return parts.joined(separator: " · ")
     }
 
@@ -182,8 +182,8 @@ struct LibraryView: View {
         // title, the shelf toggle and the list scroll beneath them.
         ScrollView {
             VStack(spacing: 0) {
-                GridTitle(title: "Library",
-                          kicker: loading ? "Calibre" : (offlineCache ? "Offline · \(books.count)" : "Calibre · \(books.count)"))
+                GridTitle(title: L("library.title"),
+                          kicker: loading ? "Calibre" : (offlineCache ? L("library.kicker.offline_count", books.count) : "Calibre · \(books.count)"))
                 ShelfToggle(shelf: shelf)
                 if loading {
                     GridLoading().frame(minHeight: 240)
@@ -201,23 +201,23 @@ struct LibraryView: View {
             } trailing: {
                 // Filters live behind an icon menu instead of a text-chip row.
                 Menu {
-                    Picker("Filter", selection: $filter) {
+                    Picker(L("library.filter"), selection: $filter) {
                         ForEach(LibraryFilter.allCases) { Text($0.label).tag($0) }
                     }
                 } label: {
                     GridIconGlyph(systemName: "line.3.horizontal.decrease", on: filter != .all, size: 32)
                 }
-                .accessibilityLabel("Filter")
+                .accessibilityLabel(L("library.filter"))
                 // Downloaded-only toggle.
                 GridIconButton(systemName: "arrow.down.circle", primary: downloadedOnly, size: 32) {
                     downloadedOnly.toggle()
                 }
-                .accessibilityLabel("Downloaded only")
+                .accessibilityLabel(L("library.downloaded_only"))
                 GridSortMenu<LibrarySort>(raw: $sortRaw)
             }
         }
         .gridBottomChrome {
-            GridSearchBar(searching: $searching, query: $query, placeholder: "Search title or author")
+            GridSearchBar(searching: $searching, query: $query, placeholder: L("library.search_books"))
         }
         .onAppear {
             refreshDownloaded()   // reflects downloads made in the detail view
@@ -237,7 +237,7 @@ struct LibraryView: View {
                         GridLabel(activeFilterSummary, size: 9.5, color: CarnetTheme.inkSoft)
                         Spacer(minLength: 0)
                         Button { filter = .all; downloadedOnly = false } label: {
-                            GridLabel("Clear", size: 9.5, color: CarnetTheme.accent)
+                            GridLabel(L("library.clear"), size: 9.5, color: CarnetTheme.accent)
                         }
                         .buttonStyle(.plain)
                     }
@@ -249,7 +249,7 @@ struct LibraryView: View {
                 GridRule()
 
                 if visibleBooks.isEmpty {
-                    Text("No books")
+                    Text(L("library.no_books"))
                         .font(CarnetTheme.caption)
                         .foregroundStyle(CarnetTheme.inkHint)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -361,7 +361,7 @@ struct LibraryView: View {
                 offlineCache = true
                 self.error = nil
             } else if books.isEmpty {
-                self.error = "Couldn't load your library.\n\(error.localizedDescription)"
+                self.error = L("library.error.books", error.localizedDescription)
             }
             loading = false
         }
@@ -378,10 +378,10 @@ enum LibraryFilter: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .all: return "All"
-        case .unsummarized: return "Unsummarized"
-        case .partial: return "In progress"
-        case .summarized: return "Summarized"
+        case .all: return L("library.filter.all")
+        case .unsummarized: return L("library.filter.unsummarized")
+        case .partial: return L("library.filter.in_progress")
+        case .summarized: return L("reading.summarized")
         }
     }
 
@@ -427,12 +427,12 @@ private struct BookRow: View {
                     .lineLimit(1)
 
                 if unavailable {
-                    GridLabel("Unavailable offline", size: 9.5, color: CarnetTheme.inkMute)
+                    GridLabel(L("library.unavailable_offline"), size: 9.5, color: CarnetTheme.inkMute)
                         .padding(.top, 9)
                 } else if book.hasChapters {
                     HStack(spacing: 14) {
-                        GridLabel("\(book.chapterCount) ch", size: 9.5)
-                        GridLabel("\(book.summarizedCount)/\(book.chapterCount) summ", size: 9.5,
+                        GridLabel(L("library.row.chapters", book.chapterCount), size: 9.5)
+                        GridLabel(L("library.row.summarized_count", book.summarizedCount, book.chapterCount), size: 9.5,
                                   color: book.summarizedCount > 0 ? CarnetTheme.inkSoft : CarnetTheme.inkMute)
                     }
                     .padding(.top, 9)
@@ -440,13 +440,13 @@ private struct BookRow: View {
                     if let f = book.summarizedFraction {
                         HStack(spacing: 10) {
                             GridBar(value: f, width: 120, accentWhenFull: false)
-                            GridLabel(book.isFullySummarized ? "Summarized" : "\(book.summarizedCount)/\(book.chapterCount)",
+                            GridLabel(book.isFullySummarized ? L("reading.summarized") : "\(book.summarizedCount)/\(book.chapterCount)",
                                       size: 9.5, color: CarnetTheme.inkSoft)
                         }
                         .padding(.top, 8)
                     }
                 } else {
-                    GridLabel("Not extracted", size: 9.5, color: CarnetTheme.inkMute)
+                    GridLabel(L("library.row.not_extracted"), size: 9.5, color: CarnetTheme.inkMute)
                         .padding(.top, 9)
                 }
             }

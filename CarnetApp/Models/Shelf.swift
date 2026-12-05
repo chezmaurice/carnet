@@ -19,28 +19,28 @@ enum ShelfKind: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .books: return "Books"
-        case .articles: return "Articles"
-        case .movies: return "Films"
-        case .series: return "Series"
-        case .music: return "Music"
-        case .podcasts: return "Podcasts"
-        case .games: return "Games"
-        case .posts: return "Posts"
+        case .books: return L("kind.books")
+        case .articles: return L("kind.articles")
+        case .movies: return L("kind.movies")
+        case .series: return L("kind.series")
+        case .music: return L("kind.music")
+        case .podcasts: return L("kind.podcasts")
+        case .games: return L("kind.games")
+        case .posts: return L("kind.posts")
         }
     }
 
     /// The word a row and a page open their byline with.
     var singular: String {
         switch self {
-        case .books: return "Book"
-        case .articles: return "Article"
-        case .movies: return "Film"
-        case .series: return "Series"
-        case .music: return "Album"
-        case .podcasts: return "Podcast"
-        case .games: return "Game"
-        case .posts: return "Post"
+        case .books: return L("suggest.kind.books")
+        case .articles: return L("suggest.kind.articles")
+        case .movies: return L("suggest.kind.movies")
+        case .series: return L("suggest.kind.series")
+        case .music: return L("suggest.kind.music")
+        case .podcasts: return L("suggest.kind.podcasts")
+        case .games: return L("suggest.kind.games")
+        case .posts: return L("suggest.kind.posts")
         }
     }
 }
@@ -460,15 +460,15 @@ struct EntryConversation: Codable, Hashable, Identifiable {
         f.dateFormat = "yyyy-MM-dd HH:mm:ss"
         guard let date = f.date(from: updatedAt) ?? ISO8601DateFormatter().date(from: updatedAt) else { return "" }
         let cal = Calendar.current
-        if cal.isDateInToday(date) { return "Today" }
-        if cal.isDateInYesterday(date) { return "Yesterday" }
+        if cal.isDateInToday(date) { return L("model.today") }
+        if cal.isDateInYesterday(date) { return L("model.yesterday") }
         return cal.isDate(date, equalTo: .now, toGranularity: .year)
-            ? date.formatted(.dateTime.day().month(.abbreviated))
-            : date.formatted(.dateTime.day().month(.abbreviated).year())
+            ? date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale))
+            : date.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguage.locale))
     }
 
     var displayTitle: String {
         let t = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.isEmpty ? "Untitled conversation" : t
+        return t.isEmpty ? L("model.untitled_conversation") : t
     }
 }

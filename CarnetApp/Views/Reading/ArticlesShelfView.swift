@@ -26,8 +26,8 @@ struct ArticlesShelfView: View {
         // right, search in the bottom bar; title and toggle scroll beneath.
         ScrollView {
             VStack(spacing: 0) {
-                GridTitle(title: "Library",
-                          kicker: loading ? "Notes" : (offlineCache ? "Offline · \(articles.count)" : "Notes · \(articles.count)"))
+                GridTitle(title: L("library.title"),
+                          kicker: loading ? L("library.kicker.notes") : (offlineCache ? L("library.kicker.offline_count", articles.count) : L("library.kicker.notes_count", articles.count)))
                 ShelfToggle(shelf: $shelf)
                 if loading {
                     GridLoading().frame(minHeight: 240)
@@ -44,17 +44,17 @@ struct ArticlesShelfView: View {
                 ShelfIdentity(menu: onMenu, identity: onIdentity)
             } trailing: {
                 Menu {
-                    Picker("Filter", selection: $filter) {
+                    Picker(L("library.filter"), selection: $filter) {
                         ForEach(ArticleFilter.allCases) { Text($0.label).tag($0) }
                     }
                 } label: {
                     GridIconGlyph(systemName: "line.3.horizontal.decrease", on: filter != .all, size: 32)
                 }
-                .accessibilityLabel("Filter")
+                .accessibilityLabel(L("library.filter"))
             }
         }
         .gridBottomChrome {
-            GridSearchBar(searching: $searching, query: $query, placeholder: "Search title or publication")
+            GridSearchBar(searching: $searching, query: $query, placeholder: L("library.search_articles"))
         }
         .onAppear {
             // Coming back from a detail: a note may have opened the fiche, a
@@ -73,7 +73,7 @@ struct ArticlesShelfView: View {
                         GridLabel(filter.label, size: 9.5, color: CarnetTheme.inkSoft)
                         Spacer(minLength: 0)
                         Button { filter = .all } label: {
-                            GridLabel("Clear", size: 9.5, color: CarnetTheme.accent)
+                            GridLabel(L("library.clear"), size: 9.5, color: CarnetTheme.accent)
                         }
                         .buttonStyle(.plain)
                     }
@@ -85,7 +85,7 @@ struct ArticlesShelfView: View {
                 GridRule()
 
                 if visibleArticles.isEmpty {
-                    Text("No articles")
+                    Text(L("library.no_articles"))
                         .font(CarnetTheme.caption)
                         .foregroundStyle(CarnetTheme.inkHint)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -149,7 +149,7 @@ struct ArticlesShelfView: View {
                 offlineCache = true
                 self.error = nil
             } else if articles.isEmpty {
-                self.error = "Couldn't load your articles.\n\(error.localizedDescription)"
+                self.error = L("library.error.articles", error.localizedDescription)
             }
             loading = false
         }
@@ -163,11 +163,11 @@ enum ArticleFilter: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .all: return "All"
-        case .fiches: return "Fiches (written on)"
-        case .unread: return "Not summarized"
-        case .summarized: return "Summarized"
-        case .bookmarks: return "Bookmarks (not captured)"
+        case .all: return L("library.filter.all")
+        case .fiches: return L("library.filter.fiches")
+        case .unread: return L("library.filter.not_summarized")
+        case .summarized: return L("reading.summarized")
+        case .bookmarks: return L("library.filter.bookmarks")
         }
     }
 
@@ -215,25 +215,25 @@ private struct ArticleRow: View {
 
                 // The capture indication the row promises: readable here, or not.
                 if unavailable {
-                    GridLabel("Unavailable offline", size: 9.5, color: CarnetTheme.inkMute)
+                    GridLabel(L("library.unavailable_offline"), size: 9.5, color: CarnetTheme.inkMute)
                         .padding(.top, 9)
                 } else if article.isBookmarkOnly {
                     HStack(spacing: 14) {
-                        GridLabel("Not captured · bookmark", size: 9.5, color: CarnetTheme.inkMute)
-                        if article.isOpened { GridLabel("Fiche", size: 9.5, color: CarnetTheme.inkSoft) }
+                        GridLabel(L("library.row.bookmark"), size: 9.5, color: CarnetTheme.inkMute)
+                        if article.isOpened { GridLabel(L("reading.fiche"), size: 9.5, color: CarnetTheme.inkSoft) }
                     }
                     .padding(.top, 9)
                 } else {
                     HStack(spacing: 14) {
-                        GridLabel("Text · \(article.readingMinutes) min", size: 9.5)
+                        GridLabel(L("library.row.text_minutes", article.readingMinutes), size: 9.5)
                         if article.hasSummary {
-                            GridLabel("Summarized", size: 9.5, color: CarnetTheme.inkSoft)
+                            GridLabel(L("reading.summarized"), size: 9.5, color: CarnetTheme.inkSoft)
                         }
                         if let n = article.highlightCount, n > 0 {
-                            GridLabel("\(n) hl", size: 9.5, color: CarnetTheme.inkSoft)
+                            GridLabel(L("library.row.highlights", n), size: 9.5, color: CarnetTheme.inkSoft)
                         }
                         // Same badge the Garden list uses — only once it is one.
-                        if article.isOpened { GridLabel("Fiche", size: 9.5, color: CarnetTheme.inkSoft) }
+                        if article.isOpened { GridLabel(L("reading.fiche"), size: 9.5, color: CarnetTheme.inkSoft) }
                     }
                     .padding(.top, 9)
                 }

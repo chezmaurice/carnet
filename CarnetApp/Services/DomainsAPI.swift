@@ -120,7 +120,7 @@ enum DomainsAPI {
         case (200, "written"): return (.written(sources: obj["sources"] as? Int ?? 0), brief)
         case (200, "unchanged"): return (.unchanged, brief)
         case (429, _): return (.capped, brief)
-        case (502, _): return (.failed(error.isEmpty ? "The model failed." : error), brief)
+        case (502, _): return (.failed(error.isEmpty ? L("service.error.model_failed") : error), brief)
         default: return (.failed(error.isEmpty ? "HTTP \(status)" : error), brief)
         }
     }

@@ -42,7 +42,7 @@ struct OpenedConversationView: View {
     private func thread(_ d: ConversationDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                GridLabel("Opened by Maurice", size: 9.5, color: CarnetTheme.inkSoft)
+                GridLabel(L("domains.opened_by_maurice"), size: 9.5, color: CarnetTheme.inkSoft)
                     .padding(.horizontal, CarnetTheme.pageHorizontalPadding)
                 Text(d.title ?? "Maurice")
                     .font(CarnetTheme.display(24, weight: .bold))
@@ -76,13 +76,13 @@ struct OpenedConversationView: View {
 
     @ViewBuilder private var replyFooter: some View {
         if canOpenMaurice, let u = mauriceURL {
-            GridButton(title: "Reply in Maurice", systemImage: "arrow.up.forward.app", primary: true) {
+            GridButton(title: L("opened.reply_in_maurice"), systemImage: "arrow.up.forward.app", primary: true) {
                 openURL(u)
             }
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                GridLabel("To reply", size: 9.5)
-                Text("Carnet reads what Maurice wrote; answering him is done in the Maurice app, where this conversation is waiting under the same title.")
+                GridLabel(L("opened.to_reply"), size: 9.5)
+                Text(L("opened.to_reply_hint"))
                     .font(CarnetTheme.sans(13))
                     .foregroundStyle(CarnetTheme.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -100,7 +100,7 @@ struct OpenedConversationView: View {
             try? await DomainsAPI.markRead(conversationId: conversationId)
         } catch {
             if error.isCancellation { loading = false; return }
-            self.error = "Couldn't load this conversation.\n\(error.localizedDescription)"
+            self.error = L("opened.load_failed", error.localizedDescription)
             loading = false
         }
     }
@@ -115,7 +115,7 @@ private struct MessageBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                GridLabel(message.isMaurice ? "Maurice" : "You", size: 9.5,
+                GridLabel(message.isMaurice ? "Maurice" : L("sheet.you"), size: 9.5,
                           color: message.isMaurice ? CarnetTheme.inkSoft : CarnetTheme.inkMute)
                 if let at = message.created_at {
                     GridLabel(ServerDate.age(at), size: 9.5)

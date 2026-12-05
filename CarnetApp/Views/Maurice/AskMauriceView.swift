@@ -93,14 +93,14 @@ struct AskMauriceView: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 GridLabel("Maurice", size: 9.5, color: CarnetTheme.inkSoft)
-                Text(entry?.title ?? title ?? "Conversation")
+                Text(entry?.title ?? title ?? L("ask.conversation"))
                     .font(CarnetTheme.display(17))
                     .foregroundStyle(CarnetTheme.ink)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             GridIconButton(systemName: "xmark", size: 36) { close() }
-                .accessibilityLabel("Close")
+                .accessibilityLabel(L("common.close"))
         }
         .padding(.horizontal, CarnetTheme.pageHorizontalPadding)
         .padding(.vertical, 12)
@@ -114,9 +114,9 @@ struct AskMauriceView: View {
     /// Before the first question: what this is.
     private var opening: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Ask Maurice about this.")
+            Text(L("ask.opening"))
                 .font(CarnetTheme.sans(15)).foregroundStyle(CarnetTheme.inkSoft)
-            Text("He reads what you keep on it. What the exchange is worth keeping comes back here, for you to keep on this entry.")
+            Text(L("ask.opening_hint"))
                 .font(CarnetTheme.sans(13)).foregroundStyle(CarnetTheme.inkMute)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -130,14 +130,14 @@ struct AskMauriceView: View {
         if looking && pending.isEmpty {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small).tint(CarnetTheme.inkMute)
-                GridLabel("What is worth keeping…", size: 9.5)
+                GridLabel(L("ask.looking"), size: 9.5)
             }
             .padding(.horizontal, CarnetTheme.pageHorizontalPadding)
             .padding(.top, 18)
         }
         if !pending.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                GridLabel("To keep", size: 9.5, color: CarnetTheme.inkSoft)
+                GridLabel(L("suggest.section_pending"), size: 9.5, color: CarnetTheme.inkSoft)
                 ForEach(pending) { s in
                     SuggestionCard(suggestion: s,
                                    onKeep: { await keep(s, candidate: $0, episodes: $1) },
@@ -151,11 +151,11 @@ struct AskMauriceView: View {
         }
         if !kept.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                GridLabel("Kept", size: 9.5)
+                GridLabel(L("suggest.section_kept"), size: 9.5)
                 ForEach(kept) { s in
                     HStack(spacing: 7) {
                         Image(systemName: "checkmark").font(.system(size: 9, weight: .semibold))
-                        Text(s.bound ? "On this entry" : s.title).font(CarnetTheme.sans(13))
+                        Text(s.bound ? L("entry.share.on_entry") : s.title).font(CarnetTheme.sans(13))
                         if s.links && !s.bound {
                             Image(systemName: "link").font(.system(size: 9))
                         }
@@ -172,7 +172,7 @@ struct AskMauriceView: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            TextField(turns.isEmpty ? "Ask Maurice…" : "Go on…", text: $draft, axis: .vertical)
+            TextField(turns.isEmpty ? L("ask.placeholder") : L("ask.placeholder_more"), text: $draft, axis: .vertical)
                 .font(CarnetTheme.sans(15.5))
                 .lineLimit(1...6)
                 .focused($focused)
@@ -191,7 +191,7 @@ struct AskMauriceView: View {
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
-            .accessibilityLabel("Send")
+            .accessibilityLabel(L("ask.send"))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -214,7 +214,7 @@ struct AskMauriceView: View {
             if conversationId == nil, let ref = entry?.id {
                 conversationId = try await MauriceAPI.open(from: ref)
             }
-            guard let id = conversationId else { throw CarnetAPI.APIError.serverError("No conversation.") }
+            guard let id = conversationId else { throw CarnetAPI.APIError.serverError(L("ask.no_conversation")) }
             turns.append(Turn(mine: false, text: ""))
             for try await event in MauriceAPI.send(text, to: id) {
                 switch event {
@@ -288,7 +288,7 @@ struct AskMauriceView: View {
             turns = d.messages.map { Turn(mine: !$0.isMaurice, text: $0.content) }
             if let list = try? await MauriceAPI.suggestions(for: id) { suggestions = list.suggestions }
         } catch {
-            if !error.isCancellation { self.error = "Couldn't load this conversation.\n\(error.localizedDescription)" }
+            if !error.isCancellation { self.error = L("opened.load_failed", error.localizedDescription) }
         }
         loading = false
     }
@@ -304,7 +304,7 @@ private struct TurnBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
-                GridLabel(turn.mine ? "You" : "Maurice", size: 9.5,
+                GridLabel(turn.mine ? L("sheet.you") : "Maurice", size: 9.5,
                           color: turn.mine ? CarnetTheme.inkMute : CarnetTheme.inkSoft)
                 if live && (working || turn.text.isEmpty) {
                     ProgressView().controlSize(.mini).tint(CarnetTheme.inkMute)
@@ -356,7 +356,7 @@ struct SuggestionCard: View {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: CarnetTheme.cardCornerRadius, style: .continuous) }
 
     private var state: String {
-        if suggestion.bound { return "For this entry" }
+        if suggestion.bound { return L("ask.for_this_entry") }
         return suggestion.existing ? L("suggest.state_existing")
             : needsPick ? String(format: L("suggest.state_pick"), suggestion.candidates.count)
             : L("suggest.state_new")
@@ -364,9 +364,9 @@ struct SuggestionCard: View {
 
     private var action: String {
         if suggestion.bound { return L("suggest.keep") }
-        if suggestion.links { return suggestion.existing ? "Add and link" : "Keep and link" }
-        if episodes.count > 1 { return suggestion.links ? "Keep \(episodes.count) episodes and link" : String(format: L("suggest.keep_episodes"), episodes.count) }
-        if episodes.count == 1 { return suggestion.links ? "Keep episode and link" : L("suggest.keep_episode") }
+        if suggestion.links { return suggestion.existing ? L("ask.add_and_link") : L("ask.keep_and_link") }
+        if episodes.count > 1 { return suggestion.links ? L("ask.keep_episodes_and_link", episodes.count) : String(format: L("suggest.keep_episodes"), episodes.count) }
+        if episodes.count == 1 { return suggestion.links ? L("ask.keep_episode_and_link") : L("suggest.keep_episode") }
         // Asked for in the member's own words, an entry already theirs has
         // no note to add: keeping it opens it.
         if suggestion.existing && suggestion.note.isEmpty { return L("add.open") }
@@ -584,7 +584,7 @@ private struct EpisodePicker: View {
                         .foregroundStyle(CarnetTheme.inkSoft)
                         .padding(.top, 8)
                 }
-                Text("With no episode ticked, the show is kept.")
+                Text(L("suggest.episodes_hint"))
                     .font(CarnetTheme.sans(11.5)).foregroundStyle(CarnetTheme.inkMute)
                     .padding(.top, 6)
             }
@@ -674,10 +674,12 @@ private struct EpisodePicker: View {
         if Date().timeIntervalSince(date) < 7 * 86_400 {
             let f = RelativeDateTimeFormatter()
             f.unitsStyle = .short
+            f.locale = AppLanguage.locale
             return f.localizedString(for: date, relativeTo: Date())
         }
         let sameYear = Calendar.current.isDate(date, equalTo: Date(), toGranularity: .year)
-        return date.formatted(sameYear ? .dateTime.day().month(.abbreviated) : .dateTime.day().month(.abbreviated).year())
+        return date.formatted(sameYear ? .dateTime.day().month(.abbreviated).locale(AppLanguage.locale)
+                                       : .dateTime.day().month(.abbreviated).year().locale(AppLanguage.locale))
     }
 
     /// "33 min", "1 hr, 5 min".
@@ -686,6 +688,9 @@ private struct EpisodePicker: View {
         let f = DateComponentsFormatter()
         f.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
         f.unitsStyle = .short
+        var calendar = Calendar.current
+        calendar.locale = AppLanguage.locale
+        f.calendar = calendar
         return f.string(from: TimeInterval(seconds))
     }
 }

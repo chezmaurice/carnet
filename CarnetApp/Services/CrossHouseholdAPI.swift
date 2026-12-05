@@ -62,7 +62,7 @@ enum CrossHouseholdAPI {
 
     private static func request(_ target: Target, _ path: String, method: String = "GET",
                                 json body: Any? = nil, timeout: TimeInterval = 20) throws -> URLRequest {
-        guard let url = URL(string: target.serverURL + path) else { throw Failure.other("Bad address") }
+        guard let url = URL(string: target.serverURL + path) else { throw Failure.other(L("service.error.bad_address")) }
         var r = URLRequest(url: url)
         r.httpMethod = method
         r.timeoutInterval = timeout

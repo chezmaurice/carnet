@@ -41,6 +41,7 @@
 		3CDC12B0E0F66B2B4F3E7974 /* SharedSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F969BEA16B8815E95C45714 /* SharedSession.swift */; };
 		3CDCF4259EA90A964972505B /* MauriceAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C43B66490DC8F3178C47B564 /* MauriceAPI.swift */; };
 		3ED87E1D573D7FB4ADAF04C2 /* HouseholdTranscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5243D615777F38870B637FC /* HouseholdTranscription.swift */; };
+		3F3E2EE2586F062CF504F2DA /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01C1C34E0E120D8DC243364 /* L10n.swift */; };
 		4198710C1DD8E0EF726C601C /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF7F4454BF52E1488B6063FF /* ReaderView.swift */; };
 		474FB0CB74AC47A4E87BFCB6 /* OfflineQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = B28D736982BE8A41DFF22099 /* OfflineQueue.swift */; };
 		4A9DBB3B5A2EAE3057F35BE9 /* Paper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1DAF42A2E2A0E81B3F7E74 /* Paper.swift */; };
@@ -104,6 +105,7 @@
 		BC22CB35C8EF50F343DE27BE /* GardenLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BF3DF0041A24B7F7CF06F57 /* GardenLinks.swift */; };
 		BC8D3E8C87748C3CC0EAAE1F /* BookCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63E83376CF57512F71DCF265 /* BookCache.swift */; };
 		BED049532A35974D131D2403 /* AddDeviceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 474620494DC6014DBB8A2F51 /* AddDeviceSheet.swift */; };
+		BEF4B38D0C23EC566E2B3DD9 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 240A71B835F7EEE9F5AF967B /* Localizable.xcstrings */; };
 		C020DAEA2E426D09E3A5B18E /* HouseholdMove.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B03518FD7BC234DFB8912B1 /* HouseholdMove.swift */; };
 		C252532DA2CC81FA32F6FF2B /* DomainBriefView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA51E8753BAB62481FEAA83 /* DomainBriefView.swift */; };
 		C2939599E2E9B707BFA1B0C6 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = C01C1C34E0E120D8DC243364 /* L10n.swift */; };
@@ -693,6 +695,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BEF4B38D0C23EC566E2B3DD9 /* Localizable.xcstrings in Resources */,
 				16FCEBE62703DEEA7F8276E3 /* PrivacyInfo.xcprivacy in Resources */,
 				63437FB62C11CEFD01F07AFA /* _locales in Resources */,
 				1EF4CBA0B7E22BD64DAE5EBE /* background.js in Resources */,
@@ -860,6 +863,7 @@
 			files = (
 				8F881E939D002E13355A1362 /* CarnetAPI.swift in Sources */,
 				3ED87E1D573D7FB4ADAF04C2 /* HouseholdTranscription.swift in Sources */,
+				3F3E2EE2586F062CF504F2DA /* L10n.swift in Sources */,
 				474FB0CB74AC47A4E87BFCB6 /* OfflineQueue.swift in Sources */,
 				7A3C4535397857BF5464C58F /* PushSeal.swift in Sources */,
 				787B5B2ABC729BF505C44663 /* SafariWebExtensionHandler.swift in Sources */,

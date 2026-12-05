@@ -7,7 +7,7 @@ enum SuggestionKind {
     static let known: Set<String> = ["movies", "series", "books", "music", "podcasts", "games", "people", "articles", "posts"]
 
     static func label(_ kind: String) -> String {
-        known.contains(kind) ? L("suggest.kind.\(kind)") : "Entry"
+        known.contains(kind) ? L("suggest.kind.\(kind)") : L("ask.kind.entry")
     }
 
     /// The glyph that stands in for a cover.

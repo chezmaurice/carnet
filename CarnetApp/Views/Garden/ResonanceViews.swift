@@ -80,12 +80,12 @@ struct LinkTargetPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GridLabel("Link to…")
+            GridLabel(L("resonance.link_to"))
                 .padding(.horizontal, 20)
                 .padding(.top, 20)
                 .padding(.bottom, 10)
 
-            TextField("Search your notes", text: $query)
+            TextField(L("resonance.search"), text: $query)
                 .font(CarnetTheme.mono(13))
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -103,8 +103,8 @@ struct LinkTargetPicker: View {
             if searching && results.isEmpty {
                 GridLoading()
             } else if results.isEmpty {
-                GridMessage(text: query.isEmpty ? "Type to search your notes."
-                                                : "Nothing matches \"\(query)\".")
+                GridMessage(text: query.isEmpty ? L("resonance.search_hint")
+                                                : L("resonance.no_match", query))
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -189,7 +189,7 @@ struct ResonanceSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            GridLabel("Resonance")
+            GridLabel(L("resonance.title"))
 
             if let quote, !quote.isEmpty {
                 Text(quote)
@@ -210,7 +210,7 @@ struct ResonanceSheet: View {
                         Text(target.title).font(CarnetTheme.sans(14, weight: .semibold))
                         GridLabel("[[\(target.linkBasename)]]", size: 9, color: CarnetTheme.inkMute)
                     } else {
-                        Text("Link to…").font(CarnetTheme.sans(14, weight: .medium))
+                        Text(L("resonance.link_to")).font(CarnetTheme.sans(14, weight: .medium))
                             .foregroundStyle(CarnetTheme.inkSoft)
                     }
                     Spacer()
@@ -224,7 +224,7 @@ struct ResonanceSheet: View {
             }
             .buttonStyle(.plain)
 
-            GridLabel("Note", size: 9)
+            GridLabel(L("resonance.note"), size: 9)
             TextEditor(text: $comment)
                 .font(CarnetTheme.sans(15))
                 .frame(minHeight: 90)
@@ -235,11 +235,11 @@ struct ResonanceSheet: View {
             }
 
             HStack {
-                GridLabel("From \(sourceLabel)", size: 9, color: CarnetTheme.inkMute)
+                GridLabel(L("resonance.from", sourceLabel), size: 9, color: CarnetTheme.inkMute)
                     .lineLimit(1)
                 Spacer()
-                GridButton(title: "Cancel", small: true) { dismiss() }
-                GridButton(title: sending ? "Sending…" : "Send", primary: true, small: true) {
+                GridButton(title: L("common.cancel"), small: true) { dismiss() }
+                GridButton(title: sending ? L("give.sending") : L("resonance.send"), primary: true, small: true) {
                     Task { await send() }
                 }
                 .disabled(sending || target == nil ||
@@ -271,7 +271,7 @@ struct ResonanceSheet: View {
             onDone?(target)
             dismiss()
         } catch {
-            self.error = "Couldn't send.\n\(error.localizedDescription)"
+            self.error = L("resonance.send_failed", error.localizedDescription)
         }
         sending = false
     }

@@ -41,20 +41,20 @@ struct MauriceHandoff: ViewModifier {
                 Task { await start() }
             }
             .overlay { if opening { ProgressView().tint(CarnetTheme.inkMute) } }
-            .confirmationDialog("Talk with Maurice", isPresented: $choosing, titleVisibility: .visible) {
-                Button("New conversation") { Task { await startNew() } }
+            .confirmationDialog(L("handoff.title"), isPresented: $choosing, titleVisibility: .visible) {
+                Button(L("handoff.new_conversation")) { Task { await startNew() } }
                 ForEach(past.prefix(6)) { c in
                     Button("\(c.displayTitle) · \(c.when)") { MauriceApp.open(conversation: c.id) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(L("common.cancel"), role: .cancel) {}
             } message: {
-                Text("In the Maurice app, with this entry in context.")
+                Text(L("handoff.hint"))
             }
             .fullScreenCover(isPresented: $inCarnet) {
                 if let entry { AskMauriceView(entry: entry, onClose: onClose) }
             }
-            .alert("Maurice could not be opened", isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
-                Button("OK", role: .cancel) {}
+            .alert(L("handoff.open_failed"), isPresented: Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+                Button(L("common.ok"), role: .cancel) {}
             } message: {
                 Text(failure ?? "")
             }
@@ -107,8 +107,8 @@ struct EntryConversationsSection: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 MauriceMark(size: 16)
-                GridLabel(conversations.count == 1 ? "1 conversation with Maurice"
-                                                   : "\(conversations.count) conversations with Maurice", size: 9.5)
+                GridLabel(conversations.count == 1 ? L("handoff.conversations.one")
+                                                   : L("handoff.conversations.other", conversations.count), size: 9.5)
             }
             ForEach(conversations) { ConversationLine(entry: entry, conversation: $0) }
         }
@@ -143,7 +143,7 @@ private struct ConversationLine: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Open in Maurice")
+                    .accessibilityLabel(L("handoff.open_in_maurice"))
                 }
             }
 
@@ -151,26 +151,26 @@ private struct ConversationLine: View {
                 ReplyText(markdown: shown.text, style: ReplyStyle(bodySize: 14.5, lineSpacing: 2.5))
                     .opacity(writing ? 0.5 : 1)
                 if shown.stale, !writing {
-                    Text("The conversation went on: this is updated once it settles.")
+                    Text(L("handoff.summary_stale"))
                         .font(CarnetTheme.sans(12)).foregroundStyle(CarnetTheme.inkMute)
                 }
                 // One that came out wrong is written again from the conversation.
                 if !writing {
                     Button { Task { await write(force: true) } } label: {
-                        Label("Rewrite", systemImage: "arrow.clockwise")
+                        Label(L("handoff.rewrite"), systemImage: "arrow.clockwise")
                             .font(CarnetTheme.sans(12, weight: .medium))
                             .foregroundStyle(CarnetTheme.inkSoft)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Rewrite the summary")
+                    .accessibilityLabel(L("handoff.rewrite_a11y"))
                 }
             } else if !writing {
                 HStack(spacing: 10) {
-                    Text("Maurice writes what came of it once the conversation has settled.")
+                    Text(L("handoff.summary_later"))
                         .font(CarnetTheme.sans(12.5)).foregroundStyle(CarnetTheme.inkMute)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button { Task { await write() } } label: {
-                        Text("Write it now")
+                        Text(L("handoff.write_now"))
                             .font(CarnetTheme.sans(13, weight: .medium))
                             .foregroundStyle(CarnetTheme.ink)
                             .underline(true, color: CarnetTheme.ruleHard)
@@ -181,7 +181,7 @@ private struct ConversationLine: View {
             if writing {
                 HStack(spacing: 8) {
                     ProgressView().tint(CarnetTheme.inkMute)
-                    Text("Maurice is writing it…").font(CarnetTheme.sans(13)).foregroundStyle(CarnetTheme.inkMute)
+                    Text(L("handoff.writing")).font(CarnetTheme.sans(13)).foregroundStyle(CarnetTheme.inkMute)
                 }
             }
             if let failure {
@@ -195,9 +195,9 @@ private struct ConversationLine: View {
 
     /// "Today · from this entry · 3 messages", or the Maurice it was held with.
     private var setting: String {
-        let messages = conversation.messageCount == 1 ? "1 message" : "\(conversation.messageCount) messages"
-        let place = conversation.maurice.map { "with \($0.name)" }
-            ?? (conversation.via == "entry" ? "from this entry" : "in Maurice")
+        let messages = conversation.messageCount == 1 ? L("handoff.messages.one") : L("handoff.messages.other", conversation.messageCount)
+        let place = conversation.maurice.map { L("handoff.place.with", $0.name) }
+            ?? (conversation.via == "entry" ? L("handoff.place.entry") : L("handoff.place.maurice"))
         return [conversation.when, place, messages].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
@@ -208,7 +208,7 @@ private struct ConversationLine: View {
         do {
             summary = try await GardenAPI.conversationSummary(entry, conversation: conversation.id, force: force)
         } catch {
-            failure = "Could not write the summary. \(error.localizedDescription)"
+            failure = L("handoff.summary_failed", error.localizedDescription)
         }
     }
 }

@@ -44,18 +44,18 @@ struct DomainBriefView: View {
                         GridIconGlyph(systemName: "keyboard.chevron.compact.down", size: 32)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Hide keyboard")
+                    .accessibilityLabel(L("domain.hide_keyboard"))
                 }
             }
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .task { await load() }
-        .confirmationDialog("Erase this brief?", isPresented: $confirmErase, titleVisibility: .visible) {
-            Button("Erase", role: .destructive) { Task { await erase() } }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(L("domain.erase_confirm"), isPresented: $confirmErase, titleVisibility: .visible) {
+            Button(L("domain.erase"), role: .destructive) { Task { await erase() } }
+            Button(L("common.cancel"), role: .cancel) {}
         } message: {
-            Text("Maurice forgets what he kept on this domain. The next night, or Rewrite now, writes a fresh one.")
+            Text(L("domain.erase_hint"))
         }
     }
 
@@ -66,7 +66,7 @@ struct DomainBriefView: View {
                 HStack(alignment: .top, spacing: 16) {
                     DomainMark(systemName: "book.closed", size: 62)
                     VStack(alignment: .leading, spacing: 0) {
-                        GridLabel("Domain", size: 9)
+                        GridLabel(L("domain.kicker"), size: 9)
                         Text(domain.name)
                             .font(CarnetTheme.display(22, weight: .bold))
                             .tracking(-0.4)
@@ -112,7 +112,7 @@ struct DomainBriefView: View {
                     .padding(.horizontal, CarnetTheme.pageHorizontalPadding)
                     .padding(.top, 16)
 
-                Text("Maurice reads this brief in every conversation you have alone with him — never in a room. What you write here is what he reads from the next turn on, and what the next night starts from; erase it and he forgets.")
+                Text(L("domain.about"))
                     .font(CarnetTheme.caption)
                     .foregroundStyle(CarnetTheme.inkMute)
                     .fixedSize(horizontal: false, vertical: true)
@@ -132,12 +132,12 @@ struct DomainBriefView: View {
                 Image(systemName: brief.byMember ? "person" : "moon.stars")
                     .font(.system(size: 12)).foregroundStyle(CarnetTheme.inkSoft)
                 VStack(alignment: .leading, spacing: 3) {
-                    GridLabel(brief.byMember ? "In your words" : "Written by Maurice", size: 9.5, color: CarnetTheme.inkSoft)
+                    GridLabel(brief.byMember ? L("domain.by_member") : L("domain.by_maurice"), size: 9.5, color: CarnetTheme.inkSoft)
                     HStack(spacing: 6) {
                         let age = ServerDate.age(brief.updated_at)
                         Text((age.isEmpty ? "" : "\(age) · ") + ServerDate.absolute(brief.updated_at))
                         if !brief.byMember, brief.sourceCount > 0 {
-                            Text("· \(brief.sourceCount) conversation\(brief.sourceCount == 1 ? "" : "s") read")
+                            Text(brief.sourceCount == 1 ? L("domain.sources_read.one") : L("domain.sources_read.other", brief.sourceCount))
                         }
                     }
                     .font(CarnetTheme.mono(10))
@@ -148,7 +148,7 @@ struct DomainBriefView: View {
         } else {
             HStack(spacing: 8) {
                 Image(systemName: "moon.zzz").font(.system(size: 12)).foregroundStyle(CarnetTheme.inkMute)
-                Text("No brief yet. The night writes one when the domain has been talked about, or Rewrite now asks for it.")
+                Text(L("domain.no_brief"))
                     .font(CarnetTheme.sans(12.5))
                     .foregroundStyle(CarnetTheme.inkSoft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -185,7 +185,7 @@ struct DomainBriefView: View {
             .overlay(Rectangle().strokeBorder(editing ? CarnetTheme.ink : CarnetTheme.ruleHard, lineWidth: 1))
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text("Write what Maurice should keep on this domain — or leave it to the night.")
+                    Text(L("domain.placeholder"))
                         .font(CarnetTheme.sans(15))
                         .foregroundStyle(CarnetTheme.inkHint)
                         .padding(.horizontal, 17).padding(.vertical, 20)
@@ -193,7 +193,7 @@ struct DomainBriefView: View {
                 }
             }
             .disabled(busy)
-            .accessibilityLabel("Brief")
+            .accessibilityLabel(L("domain.brief_a11y"))
     }
 
     // MARK: actions
@@ -201,12 +201,12 @@ struct DomainBriefView: View {
     private var actions: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                GridButton(title: "Save", systemImage: "checkmark", primary: changed && !busy, small: true) {
+                GridButton(title: L("note.edit.save"), systemImage: "checkmark", primary: changed && !busy, small: true) {
                     Task { await save() }
                 }
                 .disabled(!changed || busy)
 
-                GridButton(title: refreshing ? "Rewriting…" : "Rewrite now", systemImage: "arrow.clockwise", small: true) {
+                GridButton(title: refreshing ? L("domain.rewriting") : L("domain.rewrite_now"), systemImage: "arrow.clockwise", small: true) {
                     Task { await rewrite() }
                 }
                 .disabled(busy)
@@ -215,7 +215,7 @@ struct DomainBriefView: View {
                 Button { confirmErase = true } label: {
                     HStack(spacing: 7) {
                         Image(systemName: "trash").font(.system(size: 12))
-                        Text("Erase").font(CarnetTheme.sans(12.5, weight: .semibold))
+                        Text(L("domain.erase")).font(CarnetTheme.sans(12.5, weight: .semibold))
                     }
                     .foregroundStyle(CarnetTheme.accent)
                     .padding(.horizontal, 13).padding(.vertical, 8)
@@ -238,7 +238,7 @@ struct DomainBriefView: View {
             error = nil
         } catch {
             if error.isCancellation { return }
-            self.error = "Couldn't load this brief.\n\(error.localizedDescription)"
+            self.error = L("domain.load_failed", error.localizedDescription)
         }
         loaded = true
     }
@@ -252,9 +252,9 @@ struct DomainBriefView: View {
             brief = b
             text = b?.text ?? ""
             editing = false
-            notice = b == nil ? "Erased. Maurice keeps nothing on this domain now." : "Saved. This is what Maurice reads from the next turn on."
+            notice = b == nil ? L("domain.erased") : L("domain.saved")
         } catch {
-            notice = "Couldn't save.\n\(error.localizedDescription)"
+            notice = L("domain.save_failed", error.localizedDescription)
         }
     }
 
@@ -265,27 +265,27 @@ struct DomainBriefView: View {
             try await DomainsAPI.eraseBrief(domainId: domain.id)
             brief = nil
             text = ""
-            notice = "Erased. Maurice keeps nothing on this domain now."
+            notice = L("domain.erased")
         } catch {
-            notice = "Couldn't erase.\n\(error.localizedDescription)"
+            notice = L("domain.erase_failed", error.localizedDescription)
         }
     }
 
     private func rewrite() async {
         refreshing = true
-        notice = "Maurice is rewriting the brief…"
+        notice = L("domain.rewriting_notice")
         defer { refreshing = false }
         do {
             let r = try await DomainsAPI.refreshBrief(domainId: domain.id)
             if let b = r.brief { brief = b; text = b.text }
             switch r.outcome {
-            case .written(let n): notice = "Rewritten from \(n) conversation\(n == 1 ? "" : "s")."
-            case .unchanged: notice = "Nothing new since the last brief — left as it was."
-            case .capped: notice = "The night's allowance is spent for today. Try again tomorrow."
-            case .failed(let why): notice = "The rewrite failed. \(why)"
+            case .written(let n): notice = n == 1 ? L("domain.rewritten.one") : L("domain.rewritten.other", n)
+            case .unchanged: notice = L("domain.unchanged")
+            case .capped: notice = L("domain.capped")
+            case .failed(let why): notice = L("domain.rewrite_failed_why", why)
             }
         } catch {
-            notice = "The rewrite failed.\n\(error.localizedDescription)"
+            notice = L("domain.rewrite_failed", error.localizedDescription)
         }
     }
 }

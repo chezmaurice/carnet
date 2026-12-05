@@ -112,7 +112,7 @@ struct StateMark: View {
                 .strokeBorder(state == .draft ? CarnetTheme.inkSoft : CarnetTheme.ink, lineWidth: 1.25)
                 .background(Circle().fill(state == .published ? CarnetTheme.ink : Color.clear))
                 .frame(width: 7, height: 7)
-            GridLabel(state == .draft ? "Draft" : "Published", size: 9.5,
+            GridLabel(state == .draft ? L("grid.draft") : L("grid.published"), size: 9.5,
                       color: state == .draft ? CarnetTheme.inkSoft : CarnetTheme.ink)
         }
         .fixedSize()
@@ -141,7 +141,7 @@ struct GridHeader<Right: View>: View {
                         MemberBadge(member: session.activeMember, size: 28)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Member and household")
+                    .accessibilityLabel(L("grid.member_household"))
                 }
                 if let menu {
                     Button(action: menu) {
@@ -274,7 +274,7 @@ struct GridBackButton: View {
             GridIconGlyph(systemName: "chevron.left", size: size)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Back")
+        .accessibilityLabel(L("grid.back"))
     }
 }
 
@@ -336,7 +336,7 @@ struct HideKeyboardButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Hide keyboard")
+        .accessibilityLabel(L("grid.hide_keyboard"))
     }
 }
 
@@ -370,7 +370,7 @@ struct GridSearchBar: View {
                     }
                     .buttonStyle(.plain)
                     .glassControl(size: 44, morph: "search", namespace: ns)
-                    .accessibilityLabel("Search")
+                    .accessibilityLabel(L("grid.search"))
                 }
             }
         }
@@ -400,7 +400,7 @@ struct GridSearchBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close search")
+            .accessibilityLabel(L("grid.close_search"))
         }
         .padding(.leading, 14).padding(.trailing, 2)
         .frame(height: 44)
@@ -519,13 +519,13 @@ struct GridSortMenu<Choice: GridSortChoice>: View {
     }
 
     private func label(_ c: Choice) -> String {
-        c == Choice.defaultChoice ? "\(c.label) · default" : c.label
+        c == Choice.defaultChoice ? L("grid.sort_default", c.label) : c.label
     }
 
     var body: some View {
         let on = choice != Choice.defaultChoice
         return Menu {
-            Picker("Sort", selection: $choice) {
+            Picker(L("grid.sort"), selection: $choice) {
                 ForEach(Array(Choice.allCases), id: \.self) { c in
                     Text(label(c)).tag(c)
                 }
@@ -536,6 +536,6 @@ struct GridSortMenu<Choice: GridSortChoice>: View {
             // as a bug.
             GridIconGlyph(systemName: "arrow.up.arrow.down", on: on, size: size)
         }
-        .accessibilityLabel("Sort")
+        .accessibilityLabel(L("grid.sort"))
     }
 }
